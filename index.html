@@ -273,7 +273,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=8; /* taki sam numer w wersja.json */
+const VER=9; /* taki sam numer w wersja.json */
 const SIEC=6; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -378,7 +378,7 @@ let tryP=null;const PT=()=>tryP||sv.paint;
 
 /* ===== ZAPIS ===== */
 const KEY='star-patrol.v1';
-let sv={v:2,kod:'',zl:0,bezR:0,rl:0,tut:0,pil:'',endl:false,unl:1,stars:{},cry:0,up:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},diff:1,snd:true,mus:true,rec:0,recs:{},recS:{},ship:0,own:[0],st:{kill:0,gem:0,mis:0,nohit:0,zmora:0,hard:0},bad:{},day:null,str:0,last:'',mas:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},wing:{n:0,d:0,r:0,t:0},co:{},paint:{skin:0,hull:0,shot:0,fire:0},pOwn:{skin:[0],hull:[0],shot:[0],fire:[0]}};
+let sv={v:2,kod:'',zl:0,bezR:0,nagZ:0,rl:0,tut:0,pil:'',endl:false,unl:1,stars:{},cry:0,up:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},diff:1,snd:true,mus:true,rec:0,recs:{},recS:{},ship:0,own:[0],st:{kill:0,gem:0,mis:0,nohit:0,zmora:0,hard:0},bad:{},day:null,str:0,last:'',mas:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},wing:{n:0,d:0,r:0,t:0},co:{},paint:{skin:0,hull:0,shot:0,fire:0},pOwn:{skin:[0],hull:[0],shot:[0],fire:[0]}};
 function merge(o){
  if(o&&o.up&&!o.v){o={...o,v:2,endl:o.unl>5};if(o.day&&o.day.i===9&&o.unl<=10)o.day=null} /* stary zapis z 20 poziomami */
  if(o&&o.up){sv={...sv,...o,co:{...o.co},recs:{...o.recs},recS:{...o.recS},up:{...sv.up,...o.up},st:{...sv.st,...o.st},mas:{...sv.mas,...o.mas},wing:{...sv.wing,...o.wing},paint:{...sv.paint,...o.paint},pOwn:{...sv.pOwn,...o.pOwn},bad:{...o.bad},stars:{...o.stars}};if(sv.pil&&sv.rec&&!Object.keys(sv.recs).length)sv.recs[sv.pil]=sv.rec}}
@@ -438,7 +438,7 @@ function syncRank(){ /* zakłada konto, dosyła rekord (także zdobyty bez inter
   SP1=await sb('rpc/sp_sync',{p_kod:sv.kod,p_nick:sv.pil,p_fala:Math.min(999,sv.rec),p_statek:sv.recS.s||0});rankErr=0;
   if(SP1.zly_nick&&sv.pil!=='pilot'){sv.pil='pilot';save();drawPlayer(sv.up.gun);toast('gracz',TX('Wybierz inne imię'),TX('Tego nie możemy pokazać innym'))}
   if(SP1.ja&&SP1.ja.fala>sv.rec)sv.rec=SP1.ja.fala;zlStan();
-  await backup()}catch(e){rankErr=1}rankJob=null;drawRank();if(SP1&&!rankErr){playInit();prezent()}})();
+  await backup()}catch(e){rankErr=1}rankJob=null;drawRank();if(SP1&&!rankErr){playInit();prezent();odbierz()}})();
 }
 async function backup(force){ /* kopia postępów, najwyżej raz na minutę i tylko gdy coś się zmieniło */
  const c={...sv,kod:undefined},j=JSON.stringify(c);if(j===bakN||!force&&Date.now()-bakT<6e4)return;bakT=Date.now();const t=await sb('rpc/sp_zapisz',{p_kod:sv.kod,p_zapis:c});bakN=j;if(SP1&&SP1.ja)SP1.ja.zapis=t}
@@ -513,16 +513,28 @@ async function kupW(k,j){ /* wygląd za złote diamenty */
  if(zlJob||sv.pOwn[k].includes(j))return;if(sv.zl<PAINT[k][j].c)return sklep('hangar');zlJob=1;odsZl();
  try{const o=await sb('rpc/sp_kup',{p_kod:sv.kod,p_rodzaj:k,p_nr:j});SP1={...SP1,...o};zlJob=0;if(!o.blad){sv.paint={...sv.paint,...(k==='hull'?{skin:0}:{}),[k]:j};snd('pow')}zlStan();drawPlayer(sv.up.gun);badges()}
  catch(e){zlJob=0;odsZl();toast('p_star',TX('Brak połączenia'),TX('Zakup wymaga internetu'))}}
+let nagJob=0,odbJob=0;
+async function odbierz(){ /* nagrody za obejrzane reklamy; gdy zabraknie internetu, czekają w zapisie */
+ if(odbJob||!sv.nagZ||sv.bezK)return;odbJob=1;try{while(sv.nagZ>0){const o=await sb('rpc/sp_nagroda',{p_kod:sv.kod});sv.nagZ--;SP1={...SP1,...o};zlStan();if(o.dostal)snd('pow')}}catch(e){}odbJob=0;save()}
+async function nagroda(){
+ const m=t=>$('sM').textContent=t;if(nagJob||zlJob||!NAT)return;nagJob=1;m('');drawSklep();
+ try{await syncRank();if(!SP1||rankErr||sv.bezK)m(sv.bezK?TX('Najpierw wpisz imię w Ustawieniach, żeby założyć konto.'):TX('Sklep potrzebuje internetu. Spróbuj ponownie.'));
+  else if(!(SP1.ja.nag>0))m(TX('Na dziś to wszystko. Wróć jutro po kolejne.'));
+  else if(!await NAT.reklamy())m(TX('Bez Twojej zgody nie możemy pokazać reklamy.'));
+  else{if(ac)ac.suspend();let ok=false;try{ok=await NAT.nagroda()}finally{if(ac)ac.resume()}
+   if(ok){sv.nagZ++;save();await odbierz();m(sv.nagZ?TX('Nagroda dopisze się, gdy wróci internet.'):TX('Dziękujemy! Dostajesz {0} diamentów.',5))}else m(TX('Reklama nie została obejrzana do końca.'))}
+ }catch(e){m(TX('Teraz nie ma żadnej reklamy. Spróbuj później.'))}
+ nagJob=0;drawSklep()}
 function drawSklep(){
- $('sZ').innerHTML=ZLO+sv.zl;const naj=cenyZ.zlote_100;
- $('sL').innerHTML=PACZ.map(([s,n,o,ile])=>{const d=cenyZ[s],ma=s==='bez_reklam'&&sv.bezR;return`<div class="pk">${ile?ZLO:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#7fe3cf"/><path d="M14 25l7 7 14-15" fill="none" stroke="#2a1030" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<div><b>${n}</b><p>${o}</p></div><button class="buy" data-sku="${s}" ${ma||zlJob||!d?'disabled':''}>${ma?TX('Masz'):d?kwota(d.price.value,d.price.currency):TX('Wkrótce')}</button></div>`}).join('')}
+ $('sZ').innerHTML=ZLO+sv.zl;const nag=SP1&&SP1.ja&&SP1.ja.nag!==undefined?SP1.ja.nag:0;
+ $('sL').innerHTML=(NAT?`<div class="pk">${ZLO}<div><b>${TX('{0} diamentów',5)}</b><p>${TX('Za obejrzenie reklamy. Dziś zostało: {0}',nag)}</p></div><button class="buy" id="sNag" ${nagJob||zlJob||SP1&&!nag?'disabled':''}>${nagJob?'...':TX('Obejrzyj')}</button></div>`:'')+PACZ.map(([s,n,o,ile])=>{const d=cenyZ[s],ma=s==='bez_reklam'&&sv.bezR;return`<div class="pk">${ile?ZLO:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#7fe3cf"/><path d="M14 25l7 7 14-15" fill="none" stroke="#2a1030" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<div><b>${n}</b><p>${o}</p></div><button class="buy" data-sku="${s}" ${ma||zlJob||!d?'disabled':''}>${ma?TX('Masz'):d?kwota(d.price.value,d.price.currency):TX('Wkrótce')}</button></div>`}).join('')}
 function sklep(z){skBack=z;$('sM').textContent=NAT?'':TX('Zakupy działają w aplikacji pobranej z Google Play.');drawSklep();show('sklep');syncRank()}
 function sklepX(){skBack==='hangar'?hangar():settings()}
 
 /* ===== REKLAMY ===== AdMob, tylko w aplikacji. Tylko między lotami: nie w pierwszych 5, najwyżej co 3 loty i co 4 minuty, nigdy we wspólnej grze ani po zakupie wersji bez reklam. */
 const ADS={start:5,co:3,min:4};let adT=0,adL=0,adOk=0;
 function reklamaInit(){ /* pytanie o zgodę dopiero tuż przed pierwszą możliwą reklamą */
- if(!NAT||sv.bezR||adOk||sv.rl<ADS.start)return;adOk=1;NAT.reklamy().then(ok=>{adOk=ok?2:3},()=>{adOk=0})}
+ if(!NAT||sv.bezR||adOk||sv.rl<ADS.start)return;adOk=1;NAT.reklamy(true).then(ok=>{adOk=ok?2:3},()=>{adOk=0})}
 function reklama(dalej){
  if(adOk!==2||sv.bezR||CO||sv.rl<=ADS.start||sv.rl-adL<ADS.co||Date.now()-adT<ADS.min*6e4||!NAT.jest())return dalej();
  let k=0,w=0;const go=()=>{if(k)return;k=1;clearTimeout(t);if(ac)ac.resume();dalej()},t=setTimeout(()=>{if(!w)go()},4000);
@@ -1060,11 +1072,12 @@ addEventListener('blur',()=>{touch=null;for(const k in keys)delete keys[k]});
 
 /* ===== PĘTLA ===== */
 let last=0,px=200,dtS=1/60;
-const PL={n:0,s:0,max:0,zle:0}; /* pomiar płynności do wersji testowej */
+const PL={n:0,s:0,max:0,zle:0,h:[0,0,0,0],js:0,jm:0}; /* pomiar płynności do wersji testowej */
 function loop(t){
  const r=(t-last)/1000||0;last=t;if(r<.1)dtS+=(r-dtS)*.06; /* wygładza drobne wahania zegara */
  const dt=Math.abs(r-dtS)<.005?dtS:Math.min(.034,r);clock+=dt;
- if(mode==='play'&&r<1&&G.t>1){PL.n++;PL.s+=r;PL.max=Math.max(PL.max,r);if(r>dtS*1.6)PL.zle++}
+ if(mode==='play'&&r<1&&G.t>1){PL.n++;PL.s+=r;PL.max=Math.max(PL.max,r);if(r>dtS*1.6)PL.zle++;PL.h[r<.0095?0:r<.0125?1:r<.0185?2:3]++}
+ const jt=performance.now();
  if(mode==='play'){
   const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(!G.done&&!G.intro&&!G.down){P.x=clamp(P.x+kx*330*dt,24,W-24);P.y=clamp(P.y+ky*330*dt,H*.2,H-45)}
@@ -1073,6 +1086,7 @@ function loop(t){
   step(dt*ts);if(CO)net(t);
  }
  if(mode!=='pause')draw(mode==='play'?dt*ts:dt);
+ if(mode==='play'&&G.t>1){const j=performance.now()-jt;PL.js+=j;PL.jm=Math.max(PL.jm,j)}
  requestAnimationFrame(loop);
 }
 
@@ -1430,11 +1444,11 @@ function finish(win){
  sv.rl++;save();if(win&&n===SL)syncRank();$('eN').onclick=()=>reklama(()=>next?start(n+1):G.endless||!win?start(n,G.endless):start(5,true));
  $('eR').onclick=()=>reklama(()=>start(n,G.endless));$('eR').classList.toggle('hide',!win);const rk=!!(G.endless&&SB.url);$('eRk').classList.toggle('hide',!rk);$('eG').classList.toggle('hide',rk);if(rk){$('eT').textContent=TX('Fala {0}',G.w);drawRank();syncRank()}show('end');
 }
-function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save();$('pRe').classList.toggle('hide',!!CO);$('pH').textContent=typeof who==='string'?TX('Pauza: {0}',nameOf(who)):TX('Pauza');if(NAT&&NAT.test&&PL.n){$('pPl').classList.remove('hide');$('pPl').textContent=`Test: ${Math.round(PL.n/PL.s)} kl./s, przycięcia ${PL.zle} na ${PL.n}, najdłuższa klatka ${Math.round(PL.max*1000)} ms, ekran ${cv.width}x${cv.height}`}show('pause');if(CO&&typeof who!=='string')coPause()}
+function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save();$('pRe').classList.toggle('hide',!!CO);$('pH').textContent=typeof who==='string'?TX('Pauza: {0}',nameOf(who)):TX('Pauza');if(NAT&&NAT.test&&PL.n){$('pPl').classList.remove('hide');$('pPl').textContent=`Test: ${Math.round(PL.n/PL.s)} kl./s, przycięcia ${PL.zle} na ${PL.n}, najdłuższa klatka ${Math.round(PL.max*1000)} ms. Rozkład 120/90/60/wolniej: ${PL.h.join('/')}. Gra liczy śr. ${(PL.js/PL.n).toFixed(1)}, max ${PL.jm.toFixed(0)} ms. Ekran ${cv.width}x${cv.height}`}show('pause');if(CO&&typeof who!=='string')coPause()}
 $('bPause').onclick=()=>pause();$('bBomb').addEventListener('pointerdown',e=>{e.preventDefault();bomb()});
 $('pGo').onclick=()=>{audio();if(CO)return coGo();mode='play';show(null)};$('pRe').onclick=()=>G.tut?tut():start(G.n,G.endless);
 $('pQuit').onclick=()=>{if(CO)return coQuit();if(G.tut)sv.tut=1;sv.cry+=Math.round(G.cry*(1+sv.mas.mag*.05));if(G.endless)record(G.w);save();if(G.endless)syncRank();menu()};
-$('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('mRodo').onclick=()=>NAT.zgody().catch(()=>{});$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mCo').onclick=()=>coopS();$('mMap').onclick=mapS;$('mBad').onclick=badS;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('mEnd').onclick=()=>start(5,true);$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
+$('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('mRodo').onclick=()=>NAT.zgody().catch(()=>{});$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mCo').onclick=()=>coopS();$('mMap').onclick=mapS;$('mBad').onclick=badS;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{if(e.target.closest('#sNag'))return nagroda();const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('mEnd').onclick=()=>start(5,true);$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
 $('mMus').onclick=$('pMus').onclick=()=>{sv.mus=!sv.mus;save();audio();musOn();sndT()};
 $('mSnd').onclick=$('pSnd').onclick=()=>{sv.snd=!sv.snd;save();audio();sndT()};
 document.addEventListener('click',e=>{audio();const b=e.target.closest('button');if(!b||b.disabled)return;snd('click');const d=b.dataset;

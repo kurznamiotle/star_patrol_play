@@ -19,6 +19,20 @@ public class MainActivity extends BridgeActivity {
         getWindow().getDecorView().setBackgroundColor(0xFF2B0B2E);
         ((android.view.View) getBridge().getWebView().getParent()).setBackgroundColor(0xFF2B0B2E);
         pelnyEkran();
+        staleOdswiezanie();
+    }
+
+    /** Prosi o stałe, najwyższe odświeżanie (do 120 Hz). Bez tego telefon zmienia je po każdym oderwaniu palca i obraz szarpie. */
+    private void staleOdswiezanie() {
+        android.view.Display d = getWindowManager().getDefaultDisplay();
+        android.view.Display.Mode teraz = d.getMode(), naj = teraz;
+        for (android.view.Display.Mode m : d.getSupportedModes()) {
+            if (m.getPhysicalWidth() == teraz.getPhysicalWidth() && m.getPhysicalHeight() == teraz.getPhysicalHeight()
+                && m.getRefreshRate() > naj.getRefreshRate() + 1 && m.getRefreshRate() < 121) naj = m;
+        }
+        WindowManager.LayoutParams p = getWindow().getAttributes();
+        p.preferredDisplayModeId = naj.getModeId();
+        getWindow().setAttributes(p);
     }
 
     @Override
