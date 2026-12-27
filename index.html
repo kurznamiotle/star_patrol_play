@@ -183,11 +183,14 @@ canvas{display:block}
 #coKod:focus{outline:none;border-color:var(--mint)}#coKod::placeholder{color:#ffffff30}
 #coNr{background:var(--panel);border-radius:20px;text-align:center;padding:12px}#coNr b{display:block;font:400 62px/1.1 "Titan One",sans-serif;letter-spacing:.14em;padding-left:.14em}
 #coL{display:grid;gap:10px}#coL .rk{grid-template-columns:52px 1fr auto}#coL .rk i{width:16px;height:16px;border-radius:50%}#coL .wolne{border:3px dashed #ffffff30;background:none;color:var(--mut);min-height:74px;display:grid;place-items:center;border-radius:18px}
-#coMsg{min-height:1.4em;text-align:center}
+#coMsg{min-height:1.4em;text-align:center}.dodZ{background:var(--cream);color:var(--dark);border-radius:12px;font-weight:800;font-size:14px;padding:6px 12px;min-height:44px}.dodZ:disabled{opacity:.7}#coMM:disabled,#coNew:disabled{opacity:.6}
 </style>
 <div class="top"><button class="bk" id="coBack" aria-label="Wróć">‹</button><h2>Zagraj razem</h2></div>
-<div id="coA"><p>Wspólny lot Bez końca dla 2 do 4 osób, każdy na swoim telefonie. Najlepiej w jednym Wi-Fi.</p>
-<button class="big" id="coNew">Załóż lot</button>
+<div id="coA"><p>Wspólny lot Bez końca dla 2 do 4 osób, każdy na swoim telefonie.</p>
+<button class="big" id="coMM">Szukaj graczy</button>
+<p style="text-align:center;font-size:15px;margin-top:-4px">Lecisz z kimś z internetu</p>
+<h2 style="font-size:22px;margin-top:10px">Ze znajomymi</h2>
+<button class="sec" id="coNew">Załóż lot</button>
 <label for="coKod" style="text-align:center">albo wpisz kod od założyciela</label>
 <input id="coKod" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000"></div>
 <div id="coB" class="hide"><div id="coNr"><span>Kod lotu</span><b></b></div><div id="coL"></div></div>
@@ -267,7 +270,7 @@ const nameOf=k=>pilK(k).replace(/(^|[ -])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())|
 const src=n=>'img/'+n+'.webp';
 
 /* Numer wersji: przy każdej zmianie gry podnieś go tutaj i w wersja.json */
-const VER=1;
+const VER=2;
 
 /* ===== RANKING (Supabase) ===== adres projektu i klucz PUBLICZNY (publishable albo anon), nigdy secret ani service_role.
    Puste = ranking wyłączony. Tabelę tworzy ranking.sql */
@@ -990,52 +993,75 @@ const to64=a=>{let s='';for(const b of new Uint8Array(a.buffer,a.byteOffset,a.by
 
 /* --- poczekalnia --- */
 const coMsg=t=>{$('coMsg').textContent=t||''};
-const myInfo=()=>({pil:sv.pil,lo:{up:sv.up,mas:sv.mas,wing:sv.wing,ship:sv.ship,paint:sv.paint}});
+const ZLE=/kurw|chuj|huj|pierdol|jeban|jebac|jebie|pizd|cipa|dziwk|szmata|pedal|ciota|fuck|shit|cunt|bitch|nigg|fagg|whore|hitler|nazi|penis|porn|rape/;
+const okN=k=>{k=pilK(k);const t=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[013457]/g,x=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[x]).replace(/[ -]/g,'');return!k||ZLE.test(t)?'pilot':k};
+function cleanLo(o){const z=(v,m)=>clamp(Math.floor(+v)||0,0,m),q=(a,M)=>Object.fromEntries(Object.keys(M).map(k=>[k,z(a&&a[k],M[k])]));o=o||{};
+ return{up:q(o.up,Object.fromEntries(UPS.map(u=>[u.k,u.m2]))),mas:q(o.mas,{gun:200,rate:30,hp:25,shd:20,mis:200,mag:200,bmb:200}),wing:q(o.wing,Object.fromEntries(WING.map(u=>[u.k,u.c.length]))),ship:z(o.ship,SHIPS.length-1),paint:q(o.paint,{skin:PAINT.skin.length-1,hull:PAINT.hull.length-1,shot:PAINT.shot.length-1,fire:PAINT.fire.length-1})}}
+const myInfo=()=>({tag:SP1&&SP1.ja?SP1.ja.tag:'',pil:sv.pil,lo:{up:sv.up,mas:sv.mas,wing:sv.wing,ship:sv.ship,paint:sv.paint}});
+/* Szukanie graczy: serwer wskazuje lot z wolnym miejscem albo każe założyć nowy. Lot rusza sam, także w pojedynkę, a inni dolatują w trakcie. */
+let mmN=0,mmBez=[];
+const mmPokoj=n=>sb('rpc/sp_pokoj',{p_kod:sv.kod,p_pokoj:CO.code,p_ile:n}).catch(()=>{});
+async function mmSzukaj(od){
+ if(CO)return;if(!od){mmBez=[];audio()}const m=++mmN;$('coMM').disabled=$('coNew').disabled=true;show('coop');lobbyD();coMsg('Szukam graczy...');
+ let o=null;try{if(!SP1)await syncRank();o=SP1&&await sb('rpc/sp_szukaj',{p_kod:sv.kod,p_wersja:VER,p_bez:mmBez})}catch(e){}
+ $('coMM').disabled=$('coNew').disabled=false;if(m!==mmN||CO||$('coop').classList.contains('hide'))return;
+ if(!o){coMsg('Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.');return}
+ if(!o.host){coJoin(o.pokoj,1);return}
+ const c=open2(1,o.pokoj,1);c.hid=CID;c.crew=[{id:CID,n:0,...myInfo()}];c.ready=()=>lobbyD();wsOpen();lobbyD();
+}
+function mmDalej(){const k=CO&&CO.code;coLeave(1);if(k)mmBez.push(k);if(mmBez.length>4)mmBez=[];mmSzukaj(1)}
+function mmTick(c,n){ /* co sekundę u prowadzącego */
+ const fl=G&&(mode==='play'||mode==='pause'),otw=!fl||G.w<=20;
+ if(otw&&n-(c.pt||0)>5e3){c.pt=n;mmPokoj(c.crew.length)}else if(!otw&&!c.zam){c.zam=1;mmPokoj(0)}
+ if(mode==='pause'&&c.crew.length>1&&c.pz&&n-c.pz>2e4)coGo();
+ if(mode!=='menu'||!c.in)return;if(c.crew.length>1)c.t=Math.min(c.t,8);if(c.crew.length>3)c.t=Math.min(c.t,3);c.t--;all({t:'mm',s:c.t});mmTxt(c.t);if(c.t<=0)coStart();
+}
+const mmTxt=s=>{$('coMsg').textContent=s>0?'Start za '+s+' s. Kolejni mogą dołączyć w locie.':'Startujemy!'};
 function coopS(){if(!SB.url)return;show('coop');lobbyD();coMsg('');$('coKod').value=''}
-function open2(host,code){
- audio();CO={host,code,top:'realtime:sp-'+code,ref:1,peers:{},crew:[],q:[],n:0,gone:new Set(),buf:[],off:1e12,gap:33,nt:0,tick:Date.now(),ready(){}};
+function open2(host,code,mm){
+ audio();CO={host,code,top:'realtime:sp-'+(mm?'m':'')+code,mm,t:20,ref:1,peers:{},crew:[],q:[],n:0,gone:new Set(),buf:[],off:1e12,gap:33,nt:0,tick:Date.now(),ready(){}};
  CO.iv=setInterval(coTick,1000);wake();return CO;
 }
 function coNew(){
  const c=open2(1,''+(100000+Math.random()*900000|0));c.hid=CID;c.crew=[{id:CID,n:0,...myInfo()}];coMsg('Zakładam lot...');
  c.ready=()=>{rel({t:'czy',to:'*'});coMsg('');lobbyD()};wsOpen();lobbyD();
 }
-function coJoin(code){
- const c=open2(0,code);let k=0;coMsg('Szukam lotu '+code+'...');
- const hi=()=>{if(CO!==c||c.hid)return;if(k++>5){coLeave();coMsg('Nie ma lotu o kodzie '+code+'. Sprawdź, czy założyciel czeka w poczekalni.');return}rel({t:'hi',to:'*',v:VER,...myInfo()});setTimeout(hi,1500)};
- c.ready=()=>{if(c.hid)rel({t:'hi',to:c.hid,v:VER,...myInfo()});else hi()};wsOpen();setTimeout(()=>{if(CO===c&&!c.in&&!c.hid){coLeave();coMsg('Brak połączenia z internetem.')}},9000);
+function coJoin(code,mm){
+ const c=open2(0,code,mm);let k=0;coMsg(mm?'Dołączam do lotu...':'Szukam lotu '+code+'...');
+ const hi=()=>{if(CO!==c||c.hid)return;if(k++>(mm?2:5)){if(mm)return mmDalej();coLeave();coMsg('Nie ma lotu o kodzie '+code+'. Sprawdź, czy założyciel czeka w poczekalni.');return}rel({t:'hi',to:'*',v:VER,...myInfo()});setTimeout(hi,1500)};
+ c.ready=()=>{if(c.hid)rel({t:'hi',to:c.hid,v:VER,...myInfo()});else hi()};wsOpen();setTimeout(()=>{if(CO===c&&!c.in&&!c.hid){coLeave();mmN=0;coMsg('Brak połączenia z internetem.')}},9000);
 }
 function coLeave(quiet){
- const c=CO;if(!c)return;if(!quiet)if(c.host)all({t:'koniec'});else if(c.hid)say(c.hid,{t:'pa'});
+ const c=CO;if(!c)return;if(c.mm&&c.host)mmPokoj(0);if(!quiet)if(c.host)all({t:'koniec'});else if(c.hid)say(c.hid,{t:'pa'});
  clearInterval(c.iv);const ps=c.peers,ws=c.ws;CO=null;setTimeout(()=>{for(const id in ps)try{ps[id].pc&&ps[id].pc.close()}catch(e){}try{ws&&ws.close()}catch(e){}},400);
  LQ=0;try{lock&&lock.release()}catch(e){}lock=null;$('coKod').value='';lobbyD();
 }
 addEventListener('pagehide',()=>{if(CO)if(CO.host)all({t:'koniec'});else if(CO.hid)say(CO.hid,{t:'pa'})});
 let lock=null;async function wake(){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CO)wake()});
-function lobby(sync){show('coop');lobbyD();coMsg('');if(sync&&CO){if(CO.host){Object.assign(CO.crew[0],myInfo());all({t:'crew',c:CO.crew})}else if(CO.hid)say(CO.hid,{t:'lo',...myInfo()})}}
+function lobby(sync){show('coop');lobbyD();if(!CO||!CO.mm)coMsg('');if(sync&&CO){if(CO.host){Object.assign(CO.crew[0],myInfo());all({t:'crew',c:CO.crew})}else if(CO.hid)say(CO.hid,{t:'lo',...myInfo()})}}
 function lobbyD(){
- const c=CO,on=!!c&&(c.host?1:!!c.hid);$('coA').classList.toggle('hide',!!on);$('coB').classList.toggle('hide',!on);$('coHan').classList.toggle('hide',!on);$('coGo').classList.toggle('hide',!on||!c.host);
+ const c=CO,on=!!c&&(c.host?1:!!c.hid);$('coA').classList.toggle('hide',!!on);$('coB').classList.toggle('hide',!on);$('coHan').classList.toggle('hide',!on||!!c.mm);$('coNr').classList.toggle('hide',!!(c&&c.mm));$('coGo').classList.toggle('hide',!on||!c.host);
  if(!on)return;$('coNr').lastElementChild.textContent=c.in||c.ok?c.code:'......';if(c.in)c.ok=1;
- $('coL').innerHTML=c.crew.map(m=>{const p=c.peers[c.host?m.id:c.hid],me=m.id===CID,s=m.n===0?'założyciel':!c.host&&!me?'w załodze':p2p(p)?'połączenie bezpośrednie':p&&p.t0&&Date.now()-p.t0<12e3?'łączę...':'przez serwer, może przycinać';
-  return`<div class="rk ${me?'me':''}"><img src="${nmSrc(SHIPS[m.lo.ship]?+m.lo.ship:0,m.pil)}" alt=""><span><b>${nameOf(m.pil)}${me?' (Ty)':''}</b><small>${s}</small></span><i style="background:${PCOL[m.n&3]}"></i></div>`}).join('')+(c.crew.length<4?`<div class="wolne">${c.host?'Czekam na kolejną osobę':'Wolne miejsce'}</div>`:'');
- $('coGo').disabled=c.crew.length<2;$('coGo').style.opacity=c.crew.length<2?.5:1;if(!c.host&&!$('coMsg').textContent)coMsg('Założyciel daje start');
+ $('coL').innerHTML=c.crew.map(m=>{const p=c.peers[c.host?m.id:c.hid],me=m.id===CID,s=m.n===0?(c.mm?'prowadzi lot':'założyciel'):!c.host&&!me?'w załodze':p2p(p)?'połączenie bezpośrednie':p&&p.t0&&Date.now()-p.t0<12e3?'łączę...':'przez serwer, może przycinać';
+  return`<div class="rk ${me?'me':''}"><img src="${nmSrc(SHIPS[m.lo.ship]?+m.lo.ship:0,m.pil)}" alt=""><span><b>${nameOf(m.pil)}${me?' (Ty)':''}</b><small>${s}</small></span><i style="background:${PCOL[m.n&3]}"></i></div>`}).join('')+(c.crew.length<4?`<div class="wolne">${c.mm?'Szukam kolejnego pilota...':c.host?'Czekam na kolejną osobę':'Wolne miejsce'}</div>`:'');
+ const kt=c.mm||c.crew.length>1;$('coGo').textContent=c.mm&&c.crew.length<2?'Leć od razu':'Start!';$('coGo').disabled=!kt;$('coGo').style.opacity=kt?1:.5;if(!c.mm&&!c.host&&!$('coMsg').textContent)coMsg('Założyciel daje start');
 }
-$('coNew').onclick=coNew;$('coBack').onclick=()=>{if(CO&&!CO.hid){coLeave(1);coMsg('');return}coLeave();menu()};
-$('coKod').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(v.length===6&&!CO){e.target.blur();coJoin(v)}};
-$('coHan').onclick=()=>hangar('up');$('coGo').onclick=()=>{if(CO&&CO.host&&CO.crew.length>1)coStart()};
+$('coNew').onclick=coNew;$('coMM').onclick=()=>mmSzukaj();$('coBack').onclick=()=>{mmN++;$('coMM').disabled=$('coNew').disabled=false;if(CO&&!CO.hid){coLeave(1);coMsg('');return}coLeave();menu()};
+$('coKod').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(v.length===6&&!CO){mmN++;e.target.blur();coJoin(v)}};
+$('coHan').onclick=()=>hangar('up');$('coGo').onclick=()=>{if(CO&&CO.host&&(CO.mm||CO.crew.length>1))coStart()};
 function coTick(){
  const c=CO,n=Date.now(),gap=n-c.tick;c.tick=n;if(gap>3500)for(const id in c.peers)c.peers[id].seen=n; /* telefon spał: nie karz innych */
  if(c.in&&n-(c.hb||0)>2e4){c.hb=n;c.ws.send(JSON.stringify({topic:'phoenix',event:'heartbeat',payload:{},ref:''+ ++c.ref}))}
- all({t:'p'});if(mode==='menu'&&!$('coop').classList.contains('hide'))lobbyD();
- const lim=mode==='play'||c.ask&&n-c.ask>4e3?9e3:12e4;for(const id in c.peers){if(CO!==c)return;if(n-c.peers[id].seen<lim)continue;if(c.host)drop1(id);else lost('Utracono połączenie z założycielem')}
+ all({t:'p'});if(c.mm&&c.host){mmTick(c,n);if(CO!==c)return}if(mode==='menu'&&!$('coop').classList.contains('hide'))lobbyD();
+ const lim=mode==='play'||c.ask&&n-c.ask>4e3?9e3:c.mm?3e4:12e4;for(const id in c.peers){if(CO!==c)return;if(n-c.peers[id].seen<lim)continue;if(c.host)drop1(id);else lost(c.mm?'Utracono połączenie':'Utracono połączenie z założycielem')}
 }
-function coRec(w){const k=CO.crew.map(m=>m.pil).sort().join('+'),o=sv.co[k]||0;if(k.includes('+')&&w>o){sv.co[k]=w;save()}return[k,o]}
+function coRec(w){if(CO.mm)return['',0];const k=CO.crew.map(m=>m.pil).sort().join('+'),o=sv.co[k]||0;if(k.includes('+')&&w>o){sv.co[k]=w;save()}return[k,o]}
 function drop1(id){ /* założyciel usuwa gracza */
  const c=CO,p=c.peers[id];if(!p)return;if(G&&mode!=='end')coRec(G.w);const m=c.crew.find(x=>x.id===id);try{p.pc&&p.pc.close()}catch(e){}delete c.peers[id];c.crew=c.crew.filter(x=>x.id!==id);all({t:'crew',c:c.crew,out:m&&m.pil});crewCh(m&&m.pil);
 }
-function crewCh(out){if(G&&(mode==='play'||mode==='pause')){syncQ();if(out)G.tx.push({x:200,y:H*.4,s:nameOf(out)+': koniec lotu',t:-1})}lobbyD()}
-function lost(t){if(!CO)return;const fl=G&&(mode==='play'||mode==='pause');if(fl)coEnd2(G.w);coLeave(1);if(fl){$('eH').textContent=t+'. Kryształy zostają u Ciebie.';endBtn()}else{mode='menu';G=null;coopS();coMsg(t)}}
+function crewCh(out){if(G&&(mode==='play'||mode==='pause')){const b=CO.q.map(q=>q.id);syncQ();for(const q of CO.q)if(!b.includes(q.id))G.tx.push({x:200,y:H*.35,s:nameOf(q.pil)+' dołącza!',t:-1});if(out)G.tx.push({x:200,y:H*.4,s:nameOf(out)+': koniec lotu',t:-1})}lobbyD()}
+function lost(t){if(!CO)return;const fl=G&&(mode==='play'||mode==='pause'),mm=CO.mm;if(fl)coEnd2(G.w);else if(mm&&mode==='menu')return mmDalej();coLeave(1);if(fl){$('eH').textContent=t+'. Kryształy zostają u Ciebie.';if(!mm)endBtn()}else{mode='menu';G=null;coopS();coMsg(t)}}
 
 /* --- wiadomości --- */
 function got(id,o){
@@ -1046,43 +1072,45 @@ function got(id,o){
   if(o.t==='czy'){rel({t:'zajete',to:id});return}
   if(o.t==='zajete'&&c.crew.length<2){coLeave(1);coNew();return}
   if(o.t==='hi'){
-   o.pil=pilK(o.pil);if(!o.pil||!o.lo||!o.lo.up)return;
+   o.pil=okN(o.pil);o.lo=cleanLo(o.lo);o.tag=kodC(o.tag).slice(0,6);
    if(p){const m=c.crew.find(x=>x.id===id);m.pil=o.pil;m.lo=o.lo;say(id,{t:'ok',c:c.crew});if(!p2p(p)&&Date.now()-p.t0>5e3)rtc(id,1);return}
    const no=o.v!==VER?(o.v<VER?'Masz starszą wersję gry. Zamknij ją i otwórz ponownie.':'Założyciel ma starszą wersję gry. Niech zamknie ją i otworzy ponownie.'):c.crew.length>3?'W tym locie jest już komplet.':'';
    if(no){rel({t:'no',to:id,why:no});return}
-   let n=1;while(c.crew.some(x=>x.n===n))n++;c.peers[id]={id,seen:Date.now(),t0:Date.now()};c.crew=[...c.crew,{id,n,pil:o.pil,lo:o.lo}];rel({t:'ok',to:id,c:c.crew});all({t:'crew',c:c.crew});rtc(id,1);snd('pow');crewCh();if(mode==='play'||mode==='pause')say(id,startMsg());return}
+   let n=1;while(c.crew.some(x=>x.n===n))n++;c.peers[id]={id,seen:Date.now(),t0:Date.now()};c.crew=[...c.crew,{id,n,tag:o.tag,pil:o.pil,lo:o.lo}];rel({t:'ok',to:id,c:c.crew});all({t:'crew',c:c.crew});rtc(id,1);snd('pow');crewCh();if(mode==='play'||mode==='pause')say(id,startMsg());return}
   if(!p){if(o.t!=='pa')rel({t:'koniec',to:id});return}
-  if(o.t==='lo'){Object.assign(c.crew.find(x=>x.id===id),{pil:pilK(o.pil),lo:o.lo});all({t:'crew',c:c.crew});lobbyD();return}
+  if(o.t==='lo'){Object.assign(c.crew.find(x=>x.id===id),{pil:okN(o.pil),lo:cleanLo(o.lo)});all({t:'crew',c:c.crew});lobbyD();return}
   if(o.t==='pa'){drop1(id);return}
   if(!G)return;
   if(o.t==='ram'){const e=G.en.find(x=>x.id===o.i);if(e)hurtE(e,40)}
   if(o.t==='eb'){const b=G.eb.find(x=>x.id===o.i);if(b)b.dead=1}
   const q=c.q.find(x=>x.id===id);
   if(o.t==='bomb'&&q){bombFx(q);bombHit(clamp(+o.m||0,0,10));all({t:'bfx',n:q.n},id)}
-  if(o.t==='pz'){all({t:'pz',w:o.w},id);pause(o.w)}
+  if(o.t==='pz'){o.w=nameOf(okN(o.w));if(c.mm){p.pz=(p.pz||0)+1;if(p.pz>2){say(id,{t:'go'});return}c.pz=Date.now()}all({t:'pz',w:o.w},id);pause(o.w)}
   if(o.t==='go')coGo();
   return}
  if(o.t==='zajete'||o.t==='czy')return;
  if(o.t==='ok'){if(c.hid&&c.hid!==id)return;const nw=!c.hid;c.hid=id;c.peers[id]=c.peers[id]||{id,seen:Date.now(),t0:Date.now()};setCrew(o.c);if(nw){snd('pow');coMsg('')}lobbyD();return}
- if(o.t==='no'&&!c.hid){coLeave(1);coMsg(o.why);return}
+ if(o.t==='no'&&!c.hid){if(c.mm)return mmDalej();coLeave(1);coMsg(o.why);return}
  if(id!==c.hid)return;
- if(o.t==='koniec'){lost('Założyciel zakończył lot');return}
+ if(o.t==='koniec'){lost(c.mm?'Prowadzący zakończył lot':'Założyciel zakończył lot');return}
  if(o.t==='crew'){if(o.out&&G&&mode!=='end')coRec(G.w);setCrew(o.c);crewCh(o.out);return}
  if(o.t==='start'){setCrew(o.c);c.hH=o.H;go2(o.s,o.w);return}
+ if(o.t==='mm'){if(mode==='menu')mmTxt(+o.s||0);return}
  if(!G)return;
  if(o.t==='it')take(o.k);
  if(o.t==='rev')revive();
- if(o.t==='bn'){ban={a:o.a,b:o.b,t:2.600};if(o.a.startsWith('Uwaga'))snd('warn')}
+ if(o.t==='bn'){o.a=String(o.a).slice(0,30);ban={a:o.a,b:String(o.b||'').slice(0,40),t:2.600};if(o.a.startsWith('Uwaga'))snd('warn')}
  if(o.t==='bfx'){const q=o.n===c.n?P:c.q.find(x=>x.n===o.n);if(q)bombFx(q);for(const b of G.eb)c.gone.add(b.id);G.eb=[]}
- if(o.t==='pz')pause(o.w);
+ if(o.t==='pz')pause(nameOf(okN(o.w)));
+ 
  if(o.t==='go')goOn();
  if(o.t==='end')coEnd2(o.w);
 }
-function setCrew(l){l.forEach(m=>m.pil=pilK(m.pil));CO.crew=l;const m=l.find(x=>x.id===CID);if(m)CO.n=m.n}
-function coPause(){const w=nameOf(sv.pil);if(CO.host)all({t:'pz',w});else say(CO.hid,{t:'pz',w})}
+function setCrew(l){l=(Array.isArray(l)?l:[]).slice(0,4).map((m,i)=>({id:String(m.id).slice(0,12),n:clamp(m.n|0,0,3),tag:kodC(m.tag).slice(0,6),pil:okN(m.pil),lo:cleanLo(m.lo)}));CO.crew=l;const m=l.find(x=>x.id===CID);if(m)CO.n=m.n}
+function coPause(){const w=nameOf(sv.pil);CO.pz=Date.now();if(CO.host)all({t:'pz',w});else say(CO.hid,{t:'pz',w})}
 function coGo(){if(CO.host){all({t:'go'});goOn()}else{CO.ask=CO.ask||Date.now();$('pH').textContent='Łączę...';say(CO.hid,{t:'go'})}}
 function goOn(){if(mode!=='pause')return;CO.ask=0;for(const id in CO.peers)CO.peers[id].seen=Date.now();CO.buf=[];CO.off=1e12;mode='play';show(null)}
-function coQuit(){coEnd2(G.w);coLeave();endBtn()}
+function coQuit(){const mm=CO.mm;if(mm){if(CO.host)all({t:'koniec'});else say(CO.hid,{t:'pa'})}coEnd2(G.w);coLeave();if(!mm)endBtn()}
 
 /* --- lot --- */
 const startMsg=()=>({t:'start',s:sek,H,c:CO.crew,w:G.w});
@@ -1190,9 +1218,10 @@ function coEnd2(w){
  if(!G||mode==='end')return;const[key,rec]=coRec(w);
  const tot=Math.round(G.cry*(1+sv.mas.mag*.05))+w*3;sv.cry+=tot;save();mode='end';badges();
  $('eT').textContent='Fala '+w;$('eS').innerHTML='';$('eG').classList.remove('hide');$('eRk').classList.add('hide');
- $('eG').innerHTML=[['Załoga',CO.crew.map(m=>nameOf(m.pil)).join(', ')],['Rekord tej załogi','Fala '+Math.max(w,sv.co[key]||0)]].map(a=>`<div><span>${a[0]}</span><span style="flex:initial;text-align:right">${a[1]}</span></div>`).join('');
- $('eC').textContent='+'+tot;$('eH').textContent=w>rec&&rec?'Nowy rekord załogi!':'';endBtn();show('end');
+ $('eG').innerHTML=[['Załoga',CO.crew.map(m=>nameOf(m.pil)).join(', ')],...(CO.mm?[]:[['Rekord tej załogi','Fala '+Math.max(w,sv.co[key]||0)]])].map(a=>`<div><span>${a[0]}</span><span style="flex:initial;text-align:right">${a[1]}</span></div>`).join('');
+ $('eC').textContent='+'+tot;$('eH').textContent=w>rec&&rec?'Nowy rekord załogi!':'';endBtn();const mm=CO.mm;if(mm){const l=CO.crew.filter(m=>m.id!==CID&&m.tag&&!(SP1&&SP1.zn.some(z=>z.tag===m.tag)));$('eG').insertAdjacentHTML('beforeend',l.map(m=>`<div><span>${nameOf(m.pil)}</span><button class="dodZ" data-za="${m.tag}">Dodaj do znajomych</button></div>`).join(''));coLeave(1);mmBtn()}show('end');
 }
+function mmBtn(){$('eR').classList.add('hide');$('eN').textContent='Szukaj nowej załogi';$('eN').onclick=()=>{mode='menu';G=null;mmSzukaj()}}
 function endBtn(){$('eR').classList.add('hide');$('eN').textContent=CO?'Wróć do poczekalni':'Menu';$('eN').onclick=menu}
 
 /* ===== EKRANY ===== */
@@ -1282,7 +1311,7 @@ $('mPlay').onclick=()=>start(cur());$('hFly').onclick=()=>CO?menu():start(cur())
 $('mMus').onclick=$('pMus').onclick=()=>{sv.mus=!sv.mus;save();audio();musOn();sndT()};
 $('mSnd').onclick=$('pSnd').onclick=()=>{sv.snd=!sv.snd;save();audio();sndT()};
 document.addEventListener('click',e=>{audio();const b=e.target.closest('button');if(!b||b.disabled)return;snd('click');const d=b.dataset;
- if(d.r){rT=d.r;znDel=0;drawRank();return}if(d.zx){znajomy(d.zx,1);return}if(d.t){hangar(d.t);return}if(d.m||d.w||d.c||d.b){shop(d);return}
+ if(d.r){rT=d.r;znDel=0;drawRank();return}if(d.zx){znajomy(d.zx,1);return}if(d.za){b.disabled=true;b.textContent='Dodaję...';znajomy(d.za).then(()=>{b.textContent=SP1&&SP1.zn.some(z=>z.tag===d.za)?'Dodano':'Nie udało się'});return}if(d.t){hangar(d.t);return}if(d.m||d.w||d.c||d.b){shop(d);return}
  if(d.go)menu();if(d.d){sv.diff=+d.d;save();settings()}
  if(d.s){const i=+d.s;if(!sv.own.includes(i)&&sv.cry>=SHIPS[i].c){sv.cry-=SHIPS[i].c;sv.own.push(i);snd('pow')}if(sv.own.includes(i))sv.ship=i;save();drawPlayer(sv.up.gun);badges();const l=$('hBox'),y=l.scrollTop;hangar();l.scrollTop=y}if(d.l)start(+d.l);
  if(d.u){const l=sv.up[d.u];if(l<mx(UPS.find(u=>u.k===d.u))&&sv.cry>=COST[l]){sv.cry-=COST[l];sv.up[d.u]++;save();snd('pow');badges();const box=$('hBox'),y=box.scrollTop;hangar();box.scrollTop=y}}});
