@@ -1,0 +1,14 @@
+const {execSync}=require('child_process'),shot=n=>execSync(`adb exec-out screencap -p > o/${n}.png`),zz=t=>new Promise(k=>setTimeout(k,t));
+(async()=>{const t=(await(await fetch('http://localhost:9222/json')).json()).find(x=>x.type==='page');const w=new WebSocket(t.webSocketDebuggerUrl);await new Promise(k=>w.onopen=k);let n=0;const o={};w.onmessage=m=>{m=JSON.parse(m.data);if(o[m.id])o[m.id](m.result)};
+const ev=async e=>{const i=++n;const r=await Promise.race([new Promise(k=>{o[i]=k;w.send(JSON.stringify({id:i,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true}}))}),zz(40000).then(()=>({result:{value:'BRAK ODPOWIEDZI'}}))]);const v=r.exceptionDetails?'BŁĄD '+(r.exceptionDetails.exception?.description||r.exceptionDetails.text):r.result.value;console.log(e.slice(0,70),'=>',JSON.stringify(v));return v};
+await ev('[location.href,!!NAT,NAT&&NAT.test,LANG,mode,innerWidth,innerHeight,navigator.userAgent]');
+await ev("(setPilot('testowy',menu),new Promise(k=>setTimeout(()=>k([sv.pil,!!SP1,rankErr]),4000)))");shot(2);
+await ev("(tut(),new Promise(k=>setTimeout(()=>k([mode,TU.i]),3000)))");shot(3);
+await ev("(()=>{let n=0,t=performance.now();return new Promise(k=>{const f=()=>{n++;performance.now()-t<3000?requestAnimationFrame(f):k('klatek/s '+n/3)};f()})})()");
+await ev("menu()");await ev("NAT.ceny(['bez_reklam']).then(x=>JSON.stringify(x),e=>'ceny: '+e.message)");
+ev("(sv.rl=6,reklamaInit(),new Promise(k=>setTimeout(()=>k([adOk,NAT.jest(),NAT.rodo()]),25000)))");await zz(12000);shot(4);await zz(15000);
+if(await ev('adOk')!==2)await ev("[adOk]");
+await ev("(start(1),finish(true),sv.rl=9,adT=0,adL=0,$('eN').click(),new Promise(k=>setTimeout(()=>k([mode,G&&G.n,adL]),7000)))");shot(5);
+execSync('adb shell input keyevent 4');await zz(3000);shot(6);await ev('[mode,G&&G.n,ac&&ac.state]');
+execSync('adb shell input keyevent 4');await zz(1500);shot(7);await ev("[mode,[...document.querySelectorAll('.scr:not(.hide)')].map(e=>e.id)]");
+await ev("sb('rpc/sp_usun',{p_kod:sv.kod})");process.exit()})().catch(e=>{console.log('PADŁO',e);process.exit()});

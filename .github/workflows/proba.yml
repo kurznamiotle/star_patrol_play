@@ -1,0 +1,28 @@
+name: Proba na emulatorze
+on: { push: { branches: [proba] } }
+permissions: { contents: write }
+jobs:
+  proba:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release download test -p '*.apk'
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
+          script: bash proba.sh
+      - if: always()
+        run: |
+          mkdir -p o && cd o && git init -q -b proba-wynik && git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm wynik
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" proba-wynik
