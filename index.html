@@ -270,7 +270,7 @@ const nameOf=k=>pilK(k).replace(/(^|[ -])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())|
 const src=n=>'img/'+n+'.webp';
 
 /* Numer wersji: przy każdej zmianie gry podnieś go tutaj i w wersja.json */
-const VER=2;
+const VER=3;
 
 /* ===== RANKING (Supabase) ===== adres projektu i klucz PUBLICZNY (publishable albo anon), nigdy secret ani service_role.
    Puste = ranking wyłączony. Tabelę tworzy ranking.sql */
@@ -1003,7 +1003,7 @@ let mmN=0,mmBez=[];
 const mmPokoj=n=>sb('rpc/sp_pokoj',{p_kod:sv.kod,p_pokoj:CO.code,p_ile:n}).catch(()=>{});
 async function mmSzukaj(od){
  if(CO)return;if(!od){mmBez=[];audio()}const m=++mmN;$('coMM').disabled=$('coNew').disabled=true;show('coop');lobbyD();coMsg('Szukam graczy...');
- let o=null;try{if(!SP1)await syncRank();o=SP1&&await sb('rpc/sp_szukaj',{p_kod:sv.kod,p_wersja:VER,p_bez:mmBez})}catch(e){}
+ let o=null;try{await syncRank();o=SP1&&await sb('rpc/sp_szukaj',{p_kod:sv.kod,p_wersja:VER,p_bez:mmBez})}catch(e){}
  $('coMM').disabled=$('coNew').disabled=false;if(m!==mmN||CO||$('coop').classList.contains('hide'))return;
  if(!o){coMsg('Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.');return}
  if(!o.host){coJoin(o.pokoj,1);return}
