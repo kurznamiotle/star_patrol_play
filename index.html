@@ -231,6 +231,7 @@ canvas{display:block}
 <p>Dźwięk</p><div class="row"><button class="sec" id="mMus"></button><button class="sec" id="mSnd"></button></div>
 <p>Sklep</p><button class="sec" id="mSkl">Złote diamenty i gra bez reklam</button>
 <p>Postępy</p><button class="sec" id="mKon">Kopia i przenoszenie</button>
+<button class="sec hide" id="mRodo">Zgody reklamowe</button>
 <p>Pomoc</p><button class="sec" id="mTut">Samouczek</button>
 <p style="margin-top:auto;text-align:center"><a href="prywatnosc.html" style="color:var(--mut);font-size:15px;display:inline-block;padding:10px">Polityka prywatności</a></p>
 <p style="text-align:center;color:var(--mut);font-size:14px" id="ver"></p>
@@ -272,7 +273,9 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=5; /* taki sam numer w wersja.json */
+const VER=6; /* taki sam numer w wersja.json */
+const SIEC=6; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
+const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
 const LANGS=[['pl','Polski'],['en','English']],TLUM={};
 let LANG='';try{LANG=localStorage.getItem('star-patrol.jezyk')||''}catch(e){}
@@ -461,7 +464,7 @@ async function znajomy(tag,usun){
  const m=$('znM');if(!SP1){m.textContent=TX('Najpierw połącz się z internetem.');return}
  try{const o=await sb('rpc/sp_znajomy',{p_kod:sv.kod,p_tag:tag,p_usun:!!usun});SP1={...SP1,...o};m.textContent=o.blad==='brak'?TX('Nie ma gracza o takim kodzie.'):o.blad==='ja'?TX('To Twój własny kod.'):usun?'':TX('Dodano!');if(!o.blad&&!usun)$('znI').value='';if(!SP1.zn.length)znDel=0}catch(e){m.textContent=TX('Nie udało się połączyć. Spróbuj ponownie.')}
  drawRank()}
-async function share(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('p_star',TX('Skopiowano'),'')}catch(e){}}
+async function share(t){if(NAT)return NAT.wyslij(t).catch(()=>{});try{if(navigator.share){await navigator.share({text:t});return}}catch(e){if(e.name==='AbortError')return}try{await navigator.clipboard.writeText(t);toast('p_star',TX('Skopiowano'),'')}catch(e){}}
 
 /* ===== KONTO ===== */
 let kUs=0;
@@ -479,8 +482,8 @@ async function kUsun(){
  try{await sb('rpc/sp_usun',{p_kod:sv.kod});sv.kod=newKod();sv.pil='pilot';SP1=null;bakN='';sv.bezK=1;sv.zl=0;sv.bezR=0;save();$('kKod').textContent=kodF(sv.kod);$('kS').textContent='';$('kM').textContent=TX('Konto usunięte z serwera. Postępy zostały tylko na tym telefonie. Nowe konto powstanie, gdy ponownie wpiszesz imię.');$('kUs').textContent=TX('Usuń konto i kopię z serwera');kUs=0}catch(e){$('kM').textContent=TX('Nie udało się połączyć. Spróbuj ponownie.')}}
 
 /* ===== SKLEP ===== Złote diamenty i zakupy trzyma serwer. Telefon tylko pokazuje stan i oddaje serwerowi dowód zakupu z Google Play. */
-const PLAY='https://play.google.com/billing',PACZ=[['bez_reklam',TX('Gra bez reklam'),TX('Raz kupujesz, na zawsze masz spokój')],['zlote_100',TX('{0} diamentów',100),TX('Na 3 kolory'),100],['zlote_250',TX('{0} diamentów',250),TX('Na skórkę Smok'),250],['zlote_700',TX('{0} diamentów',700),TX('Najlepsza cena za diament'),700]];
-let dgs=null,cenyZ={},zlJob=0,skBack='settings',plJob=null;
+const PACZ=[['bez_reklam',TX('Gra bez reklam'),TX('Raz kupujesz, na zawsze masz spokój')],['zlote_100',TX('{0} diamentów',100),TX('Na 3 kolory'),100],['zlote_250',TX('{0} diamentów',250),TX('Na skórkę Smok'),250],['zlote_700',TX('{0} diamentów',700),TX('Najlepsza cena za diament'),700]];
+let cenyZ={},zlJob=0,skBack='settings',plJob=null;
 function zlStan(){const j=SP1&&SP1.ja;if(!j||j.zloto===undefined)return;sv.zl=j.zloto;sv.bezR=j.bez?1:0;for(const k in j.ma)if(sv.pOwn[k])sv.pOwn[k]=[...new Set([...sv.pOwn[k],...j.ma[k]])];save();odsZl()}
 let prezT=0;
 async function prezent(){ /* raz na konto: złote diamenty na najtańszą zmianę wyglądu */
@@ -488,23 +491,22 @@ async function prezent(){ /* raz na konto: złote diamenty na najtańszą zmian�
 function odsZl(){if(!$('sklep').classList.contains('hide'))drawSklep();if(!$('hangar').classList.contains('hide')){const y=$('hBox').scrollTop;hangar();$('hBox').scrollTop=y}}
 const kwota=(v,w)=>new Intl.NumberFormat(LOC,{style:'currency',currency:w}).format(v);
 function okolo(c){const d=cenyZ.zlote_100;return d?`<p class="okl">${TX('To około {0}',kwota(d.price.value/100*c,d.price.currency))}</p>`:''}
-function playInit(){ /* działa tylko w aplikacji z Google Play; oddaje też zakupy, których nie udało się wcześniej zapisać */
- if(!window.getDigitalGoodsService)return Promise.resolve();
+function playInit(){ /* tylko w aplikacji z Google Play; oddaje też zakupy, których nie udało się wcześniej zapisać */
+ if(!NAT)return Promise.resolve();
  return plJob=plJob||(async()=>{try{
-  dgs=dgs||await getDigitalGoodsService(PLAY);
-  if(!Object.keys(cenyZ).length){for(const d of await dgs.getDetails(PACZ.map(p=>p[0])))cenyZ[d.itemId]=d;odsZl()}
-  for(const z of await dgs.listPurchases())if(!(z.itemId==='bez_reklam'&&sv.bezR))await zaksieguj(z.itemId,z.purchaseToken)}catch(e){}plJob=null})();
+  if(!Object.keys(cenyZ).length){for(const d of await NAT.ceny(PACZ.map(p=>p[0])))cenyZ[d.itemId]=d;odsZl()}
+  for(const z of await NAT.zakupy())if(!(z.itemId==='bez_reklam'&&sv.bezR))await zaksieguj(z.itemId,z.purchaseToken)}catch(e){}plJob=null})();
 }
 async function zaksieguj(sku,token){
  const q=await fetch(SB.url+'/functions/v1/sp-zakup',{method:'POST',headers:{apikey:SB.key,'Content-Type':'application/json'},body:JSON.stringify({kod:sv.kod,sku,token})});
  const o=await q.json().catch(()=>({}));if(o.czeka)return'czeka';if(!q.ok||!o.ja)throw Error('zakup');SP1={...SP1,...o};zlStan();return o.nowy?'nowy':'stary'}
 async function kupZ(sku){
- const m=t=>$('sM').textContent=t;if(zlJob)return;if(!dgs||!cenyZ[sku])return m(TX('Zakupy działają w aplikacji pobranej z Google Play.'));
+ const m=t=>$('sM').textContent=t;if(zlJob)return;if(!NAT||!cenyZ[sku])return m(TX('Zakupy działają w aplikacji pobranej z Google Play.'));
  zlJob=1;drawSklep();m('');let r=null;
  try{await syncRank();if(!SP1||rankErr||sv.bezK)m(sv.bezK?TX('Najpierw wpisz imię w Ustawieniach, żeby założyć konto.'):TX('Sklep potrzebuje internetu. Spróbuj ponownie.'));
-  else{r=await new PaymentRequest([{supportedMethods:PLAY,data:{sku}}],{total:{label:TX('Razem'),amount:{currency:'PLN',value:'0'}}}).show();
-   const s=await zaksieguj(sku,r.details.purchaseToken);await r.complete('success');m(s==='czeka'?TX('Google Play czeka na wpłatę. Zakup pojawi się po jej zaksięgowaniu.'):sku==='bez_reklam'?TX('Dziękujemy! Reklam już nie będzie.'):TX('Dziękujemy! Diamenty są na Twoim koncie.'));if(s!=='czeka')snd('pow')}
- }catch(e){if(r){r.complete('success').catch(()=>{});m(TX('Płatność przeszła, ale zabrakło połączenia z serwerem gry. Zakup dopisze się sam przy następnym uruchomieniu.'))}else m(e&&e.name==='AbortError'?'':TX('Nie udało się kupić. Nic nie zapłacono.'))}
+  else{r=await NAT.kup(sku);
+   const s=await zaksieguj(sku,r);m(s==='czeka'?TX('Google Play czeka na wpłatę. Zakup pojawi się po jej zaksięgowaniu.'):sku==='bez_reklam'?TX('Dziękujemy! Reklam już nie będzie.'):TX('Dziękujemy! Diamenty są na Twoim koncie.'));if(s!=='czeka')snd('pow')}
+ }catch(e){if(r){m(TX('Płatność przeszła, ale zabrakło połączenia z serwerem gry. Zakup dopisze się sam przy następnym uruchomieniu.'))}else m(e&&e.anulowano?'':TX('Nie udało się kupić. Nic nie zapłacono.'))}
  zlJob=0;drawSklep()}
 async function kupW(k,j){ /* wygląd za złote diamenty */
  if(zlJob||sv.pOwn[k].includes(j))return;if(sv.zl<PAINT[k][j].c)return sklep('hangar');zlJob=1;odsZl();
@@ -513,16 +515,17 @@ async function kupW(k,j){ /* wygląd za złote diamenty */
 function drawSklep(){
  $('sZ').innerHTML=ZLO+sv.zl;const naj=cenyZ.zlote_100;
  $('sL').innerHTML=PACZ.map(([s,n,o,ile])=>{const d=cenyZ[s],ma=s==='bez_reklam'&&sv.bezR;return`<div class="pk">${ile?ZLO:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#7fe3cf"/><path d="M14 25l7 7 14-15" fill="none" stroke="#2a1030" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<div><b>${n}</b><p>${o}</p></div><button class="buy" data-sku="${s}" ${ma||zlJob||!d?'disabled':''}>${ma?TX('Masz'):d?kwota(d.price.value,d.price.currency):TX('Wkrótce')}</button></div>`}).join('')}
-function sklep(z){skBack=z;$('sM').textContent=window.getDigitalGoodsService?'':TX('Zakupy działają w aplikacji pobranej z Google Play.');drawSklep();show('sklep');syncRank()}
+function sklep(z){skBack=z;$('sM').textContent=NAT?'':TX('Zakupy działają w aplikacji pobranej z Google Play.');drawSklep();show('sklep');syncRank()}
 function sklepX(){skBack==='hangar'?hangar():settings()}
 
-/* ===== REKLAMY ===== Wyłączone, dopóki nie ma identyfikatora AdSense. Tylko między lotami: nie w pierwszych 5, najwyżej co 3 loty i co 4 minuty, nigdy we wspólnej grze. */
-const ADS={client:'',test:false,start:5,co:3,min:4};let adT=0,adL=0,adOk=0;
-function reklamaInit(){if(!ADS.client||sv.bezR||adOk)return;adOk=1;const s=document.createElement('script');s.async=true;s.crossOrigin='anonymous';s.dataset.adFrequencyHint=ADS.min*60+'s';if(ADS.test)s.dataset.adbreakTest='on';s.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+ADS.client;window.adsbygoogle=window.adsbygoogle||[];window.adBreak=window.adConfig=o=>adsbygoogle.push(o);s.onload=()=>{adOk=2;adConfig({preloadAdBreaks:'on',sound:sv.snd?'on':'off'})};document.head.append(s)}
+/* ===== REKLAMY ===== AdMob, tylko w aplikacji. Tylko między lotami: nie w pierwszych 5, najwyżej co 3 loty i co 4 minuty, nigdy we wspólnej grze ani po zakupie wersji bez reklam. */
+const ADS={start:5,co:3,min:4};let adT=0,adL=0,adOk=0;
+function reklamaInit(){ /* pytanie o zgodę dopiero tuż przed pierwszą możliwą reklamą */
+ if(!NAT||sv.bezR||adOk||sv.rl<ADS.start)return;adOk=1;NAT.reklamy().then(ok=>{adOk=ok?2:3},()=>{adOk=0})}
 function reklama(dalej){
- if(adOk!==2||sv.bezR||CO||sv.rl<=ADS.start||sv.rl-adL<ADS.co||Date.now()-adT<ADS.min*6e4)return dalej();
- let k=0,w=0;const go=()=>{if(k)return;k=1;clearTimeout(t);if(ac)ac.resume();dalej()},t=setTimeout(()=>{if(!w)go()},2500);
- adBreak({type:'next',name:'po-locie',beforeAd(){if(k)return;w=1;adT=Date.now();adL=sv.rl;if(ac)ac.suspend()},afterAd(){},adBreakDone:go})}
+ if(adOk!==2||sv.bezR||CO||sv.rl<=ADS.start||sv.rl-adL<ADS.co||Date.now()-adT<ADS.min*6e4||!NAT.jest())return dalej();
+ let k=0,w=0;const go=()=>{if(k)return;k=1;clearTimeout(t);if(ac)ac.resume();dalej()},t=setTimeout(()=>{if(!w)go()},4000);
+ if(ac)ac.suspend();NAT.pokaz(()=>{w=1;adT=Date.now();adL=sv.rl},go)}
 
 /* ===== EKRAN ===== */
 const $=i=>document.getElementById(i),cv=$('cv'),W=400;let g=cv.getContext('2d');
@@ -1099,7 +1102,7 @@ let mmN=0,mmBez=[];
 const mmPokoj=n=>sb('rpc/sp_pokoj',{p_kod:sv.kod,p_pokoj:CO.code,p_ile:n}).catch(()=>{});
 async function mmSzukaj(od){
  if(CO)return;if(!od){mmBez=[];audio()}const m=++mmN;$('coMM').disabled=$('coNew').disabled=true;show('coop');lobbyD();coMsg(TX('Szukam graczy...'));
- let o=null;try{await syncRank();o=SP1&&await sb('rpc/sp_szukaj',{p_kod:sv.kod,p_wersja:VER,p_bez:mmBez})}catch(e){}
+ let o=null;try{await syncRank();o=SP1&&await sb('rpc/sp_szukaj',{p_kod:sv.kod,p_wersja:SIEC,p_bez:mmBez})}catch(e){}
  $('coMM').disabled=$('coNew').disabled=false;if(m!==mmN||CO||$('coop').classList.contains('hide'))return;
  if(!o){coMsg(TX('Nie udało się połączyć. Sprawdź internet i spróbuj ponownie.'));return}
  if(!o.host){coJoin(o.pokoj,1);return}
@@ -1124,8 +1127,8 @@ function coNew(){
 }
 function coJoin(code,mm){
  const c=open2(0,code,mm);let k=0;coMsg(mm?TX('Dołączam do lotu...'):TX('Szukam lotu {0}...',code));
- const hi=()=>{if(CO!==c||c.hid)return;if(k++>(mm?2:5)){if(mm)return mmDalej();coLeave();coMsg(TX('Nie ma lotu o kodzie {0}. Sprawdź, czy założyciel czeka w poczekalni.',code));return}rel({t:'hi',to:'*',v:VER,...myInfo()});setTimeout(hi,1500)};
- c.ready=()=>{if(c.hid)rel({t:'hi',to:c.hid,v:VER,...myInfo()});else hi()};wsOpen();setTimeout(()=>{if(CO===c&&!c.in&&!c.hid){coLeave();mmN=0;coMsg(TX('Brak połączenia z internetem.'))}},9000);
+ const hi=()=>{if(CO!==c||c.hid)return;if(k++>(mm?2:5)){if(mm)return mmDalej();coLeave();coMsg(TX('Nie ma lotu o kodzie {0}. Sprawdź, czy założyciel czeka w poczekalni.',code));return}rel({t:'hi',to:'*',v:SIEC,...myInfo()});setTimeout(hi,1500)};
+ c.ready=()=>{if(c.hid)rel({t:'hi',to:c.hid,v:SIEC,...myInfo()});else hi()};wsOpen();setTimeout(()=>{if(CO===c&&!c.in&&!c.hid){coLeave();mmN=0;coMsg(TX('Brak połączenia z internetem.'))}},9000);
 }
 function coLeave(quiet){
  const c=CO;if(!c)return;if(c.mm&&c.host)mmPokoj(0);if(!quiet)if(c.host)all({t:'koniec'});else if(c.hid)say(c.hid,{t:'pa'});
@@ -1170,7 +1173,7 @@ function got(id,o){
   if(o.t==='hi'){
    o.pil=okN(o.pil);o.lo=cleanLo(o.lo);o.tag=kodC(o.tag).slice(0,6);
    if(p){const m=c.crew.find(x=>x.id===id);m.pil=o.pil;m.lo=o.lo;say(id,{t:'ok',c:c.crew});if(!p2p(p)&&Date.now()-p.t0>5e3)rtc(id,1);return}
-   const no=o.v!==VER?(o.v<VER?TX('Masz starszą wersję gry. Zamknij ją i otwórz ponownie.'):TX('Założyciel ma starszą wersję gry. Niech zamknie ją i otworzy ponownie.')):c.crew.length>3?TX('W tym locie jest już komplet.'):'';
+   const no=o.v!==SIEC?(o.v<SIEC?TX('Masz starszą wersję gry. Zamknij ją i otwórz ponownie.'):TX('Założyciel ma starszą wersję gry. Niech zamknie ją i otworzy ponownie.')):c.crew.length>3?TX('W tym locie jest już komplet.'):'';
    if(no){rel({t:'no',to:id,why:naKlucz(no)});return}
    let n=1;while(c.crew.some(x=>x.n===n))n++;c.peers[id]={id,seen:Date.now(),t0:Date.now()};c.crew=[...c.crew,{id,n,tag:o.tag,pil:o.pil,lo:o.lo}];rel({t:'ok',to:id,c:c.crew});all({t:'crew',c:c.crew});rtc(id,1);snd('pow');crewCh();if(mode==='play'||mode==='pause')say(id,startMsg());return}
   if(!p){if(o.t!=='pa')rel({t:'koniec',to:id});return}
@@ -1330,7 +1333,7 @@ const ZLO='<svg class="gem" viewBox="0 0 17 23"><path fill="#ffc62e" d="M8.500 0
 const canBuy=()=>WING.some(q=>wNext(q)&&sv.cry>=q.c[sv.wing[q.k]])||UPS.some(u=>sv.up[u.k]<mx(u)&&sv.cry>=COST[sv.up[u.k]]);
 function show(id){for(const s of['menu','map','hangar','badges','settings','pilot','ranking','end','pause','coop','konto','sklep'])$(s).classList.toggle('hide',s!==id);$('hud').classList.toggle('hide',id!==null)}
 function menu(){
- mode='menu';G=null;ban=null;tryP=null;back(secOf(cur()));planet.x=310;planet.y=H*.3;planet.r=105;drawPlayer(sv.up.gun);if(CO)return lobby(1);show('menu');checkVer();
+ mode='menu';G=null;ban=null;tryP=null;back(secOf(cur()));planet.x=310;planet.y=H*.3;planet.r=105;drawPlayer(sv.up.gun);if(CO)return lobby(1);show('menu');checkVer();reklamaInit();
  $('menuSub').textContent=sv.unl>LAST?TX('Wszystkie sektory oczyszczone!'):SEK[secOf(cur())].n;
  $('mPlay').textContent=TX('Leć! Poziom {0}',cur());$('mHan').classList.toggle('dot',canBuy());$('mEnd').innerHTML=TX('Bez końca')+(endOk()?'':`<small>${TX('po 1. bossie')}</small>`);
  $('mEnd').disabled=!endOk();$('mEnd').style.opacity=endOk()?1:.55;$('mBad').textContent=TX('Odznaki {0}/{1}',Object.keys(sv.bad).length,BAD.length);
@@ -1346,7 +1349,7 @@ $('pilOk').onclick=()=>{const k=pilK($('pilI').value);if(!k)return;$('pilI').blu
 function settings(){
  $('ver').textContent=TX('Wersja gry: {0}',VER);
  $('pilT').textContent=nameOf(sv.pil);
- $('diffs').innerHTML=DIFF.map((d,i)=>i===3&&sv.unl<=HALF?'':`<button data-d="${i}" aria-pressed="${sv.diff===i}">${d.n}</button>`).join('');$('zmN').classList.toggle('hide',sv.diff!==3);$('jez').innerHTML=LANGS.map(([k,n])=>`<button data-j="${k}" aria-pressed="${k===LANG}">${n}</button>`).join('');sndT();show('settings');
+ $('diffs').innerHTML=DIFF.map((d,i)=>i===3&&sv.unl<=HALF?'':`<button data-d="${i}" aria-pressed="${sv.diff===i}">${d.n}</button>`).join('');$('zmN').classList.toggle('hide',sv.diff!==3);$('jez').innerHTML=LANGS.map(([k,n])=>`<button data-j="${k}" aria-pressed="${k===LANG}">${n}</button>`).join('');$('mRodo').classList.toggle('hide',!(NAT&&NAT.rodo()));sndT();show('settings');
 }
 function sndT(){for(const[k,n,v]of[['Snd','Dźwięki: ',sv.snd],['Mus','Muzyka: ',sv.mus]])for(const m of'mp')$(m+k).textContent=TX(n+(v?'tak':'nie'))}
 function mapS(){
@@ -1404,7 +1407,7 @@ function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save
 $('bPause').onclick=()=>pause();$('bBomb').addEventListener('pointerdown',e=>{e.preventDefault();bomb()});
 $('pGo').onclick=()=>{audio();if(CO)return coGo();mode='play';show(null)};$('pRe').onclick=()=>G.tut?tut():start(G.n,G.endless);
 $('pQuit').onclick=()=>{if(CO)return coQuit();if(G.tut)sv.tut=1;sv.cry+=Math.round(G.cry*(1+sv.mas.mag*.05));if(G.endless)record(G.w);save();if(G.endless)syncRank();menu()};
-$('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mCo').onclick=()=>coopS();$('mMap').onclick=mapS;$('mBad').onclick=badS;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('mEnd').onclick=()=>start(5,true);$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
+$('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('mRodo').onclick=()=>NAT.zgody().catch(()=>{});$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mCo').onclick=()=>coopS();$('mMap').onclick=mapS;$('mBad').onclick=badS;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('mEnd').onclick=()=>start(5,true);$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
 $('mMus').onclick=$('pMus').onclick=()=>{sv.mus=!sv.mus;save();audio();musOn();sndT()};
 $('mSnd').onclick=$('pSnd').onclick=()=>{sv.snd=!sv.snd;save();audio();sndT()};
 document.addEventListener('click',e=>{audio();const b=e.target.closest('button');if(!b||b.disabled)return;snd('click');const d=b.dataset;
@@ -1416,6 +1419,7 @@ addEventListener('resize',size);
 /* samoczynna aktualizacja: sprawdza w menu, nigdy w trakcie lotu */
 let verT=0;
 async function checkVer(){
+ if(NAT)return;
  if(!location.hostname.endsWith('github.io')&&location.hostname!=='localhost'||Date.now()-verT<6e4)return;verT=Date.now();
  try{const v=(await(await fetch('wersja.json',{cache:'no-store'})).json()).wersja;
   if(v>VER&&mode==='menu'&&!$('menu').classList.contains('hide')&&sessionStorage.getItem('akt')!==''+v){sessionStorage.setItem('akt',v);save();location.reload()}}catch(e){}
@@ -1426,7 +1430,10 @@ let promptEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptEv=e;$('install').classList.remove('hide')});
 addEventListener('appinstalled',()=>$('install').classList.add('hide'));
 $('install').onclick=async()=>{if(!promptEv)return;promptEv.prompt();try{await promptEv.userChoice}catch(_){}promptEv=null;$('install').classList.add('hide')};
-try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+try{if(!NAT&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
+/* aplikacja: przycisk Wstecz i polityka prywatności w przeglądarce */
+function wstecz(){const e=[...document.querySelectorAll('.scr:not(.hide)')][0],b=e&&e.querySelector('.top .bk:not(.hide)');if(!e)pause();else if(e.id==='pause')$('pGo').click();else if(e.id==='end')menu();else if(b)b.click();else NAT.wyjdz()}
+if(NAT){NAT.wstecz(wstecz);const a=document.querySelector('#settings a');a.href='https://kurznamiotle.github.io/star_patrol_play/'+a.getAttribute('href')}
 async function boot(d){if(d&&d.sv)merge(d.sv);size();sek=secOf(Math.min(sv.unl,LAST));await Promise.all([loadPics(),loadBg(sek),Promise.race([fontOk,new Promise(k=>setTimeout(k,2500))])]);sprites();badges();menu();if(!sv.pil)pilots();syncRank().then(reklamaInit);requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({sv}));

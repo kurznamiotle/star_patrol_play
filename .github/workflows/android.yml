@@ -1,0 +1,57 @@
+# Buduje aplikację na Androida. Wersja testowa (reklamy próbne) ląduje w Releases jako "test".
+# Wersja do sklepu (AAB) powstaje dopiero, gdy w sekretach repozytorium są KLUCZ_B64 i KLUCZ_HASLO.
+name: Android
+on:
+  push:
+    branches: [main]
+    paths: ['aplikacja/**', 'index.html', 'jezyki/**', 'img/**', 'font/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  buduj:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      NR_WYDANIA: ${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: aplikacja
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: npm ci
+      - name: Wersja testowa
+        run: |
+          set -o pipefail
+          node zloz.js --test && npx cap sync android
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon --stacktrace 2>&1 | tee ../budowa.log
+          cp app/build/outputs/apk/debug/app-debug.apk ../StarPatrol-test.apk
+      - name: Udostępnij wersję testową
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "Wersja testowa" --notes "Aplikacja do testów, reklamy są próbne."
+          gh release upload test StarPatrol-test.apk --clobber
+      - name: Wersja do sklepu
+        env: { KLUCZ_B64: '${{ secrets.KLUCZ_B64 }}', KLUCZ_HASLO: '${{ secrets.KLUCZ_HASLO }}' }
+        run: |
+          if [ -z "$KLUCZ_B64" ]; then echo "Brak klucza, pomijam wersję do sklepu."; exit 0; fi
+          set -o pipefail
+          export KLUCZ_PLIK="$RUNNER_TEMP/sklep.keystore"; echo "$KLUCZ_B64" | base64 -d > "$KLUCZ_PLIK"
+          node zloz.js && npx cap sync android
+          cd android && ./gradlew bundleRelease --no-daemon --stacktrace 2>&1 | tee -a ../budowa.log
+          cp app/build/outputs/bundle/release/app-release.aab ../StarPatrol-sklep.aab
+      - uses: actions/upload-artifact@v4
+        with: { name: sklep, path: aplikacja/StarPatrol-sklep.aab, if-no-files-found: ignore }
+      - name: Zapisz dziennik
+        if: always()
+        run: |
+          D=$(mktemp -d); { echo "commit ${{ github.sha }} wynik ${{ job.status }}"; tail -n 150 budowa.log; } > "$D/budowa.log" 2>&1 || true
+          cd "$D" && git init -q -b dziennik && git add . && git -c user.name=ci -c user.email=ci@localhost commit -qm "dziennik budowania"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dziennik

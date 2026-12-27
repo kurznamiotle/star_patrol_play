@@ -257,7 +257,7 @@ Object.assign(TLUM,{
 "Zakupy działają w aplikacji pobranej z Google Play.":"Purchases work in the app downloaded from Google Play.",
 "Najpierw wpisz imię w Ustawieniach, żeby założyć konto.":"Enter a name in Settings first to create an account.",
 "Sklep potrzebuje internetu. Spróbuj ponownie.":"The shop needs internet access. Try again.",
-"Razem":"Total",
+"Zgody reklamowe":"Ad privacy choices",
 "Google Play czeka na wpłatę. Zakup pojawi się po jej zaksięgowaniu.":"Google Play is waiting for your payment. The purchase will appear once it clears.",
 "Dziękujemy! Reklam już nie będzie.":"Thank you! No more ads.",
 "Dziękujemy! Diamenty są na Twoim koncie.":"Thank you! The diamonds are in your account.",
