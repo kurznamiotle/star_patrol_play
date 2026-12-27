@@ -9,6 +9,6 @@ await ev("menu()");await ev("NAT.ceny(['bez_reklam']).then(x=>JSON.stringify(x),
 ev("(sv.rl=6,reklamaInit(),new Promise(k=>setTimeout(()=>k([adOk,NAT.jest(),NAT.rodo()]),25000)))");await zz(12000);shot(4);await zz(15000);
 if(await ev('adOk')!==2)await ev("[adOk]");
 await ev("(start(1),finish(true),sv.rl=9,adT=0,adL=0,$('eN').click(),new Promise(k=>setTimeout(()=>k([mode,G&&G.n,adL]),7000)))");shot(5);
-execSync('adb shell input keyevent 4');await zz(3000);shot(6);await ev('[mode,G&&G.n,ac&&ac.state]');
+execSync('adb shell input tap 1020 190');await zz(3000);shot(6);await ev('[mode,G&&G.n,ac&&ac.state]');
 execSync('adb shell input keyevent 4');await zz(1500);shot(7);await ev("[mode,[...document.querySelectorAll('.scr:not(.hide)')].map(e=>e.id)]");
 await ev("sb('rpc/sp_usun',{p_kod:sv.kod})");process.exit()})().catch(e=>{console.log('PADŁO',e);process.exit()});
