@@ -11,8 +11,8 @@ const zamknij=()=>{gotowa=false;const k=koniec;koniec=ruszyla=null;if(k)k();wczy
 window.NATYW={
  test:TEST,
  async reklamy(){ /* najpierw zgoda (RODO), dopiero potem reklamy; true, gdy wolno je pokazywać */
-  let z=await AdMob.requestConsentInfo();
-  if(!z.canRequestAds&&z.isConsentFormAvailable)z=await AdMob.showConsentForm();
+  let z;try{z=await AdMob.requestConsentInfo();if(!z.canRequestAds&&z.isConsentFormAvailable)z=await AdMob.showConsentForm()}
+  catch(e){if(!TEST)throw e;z={canRequestAds:true}} /* reklamy próbne działają też przed opublikowaniem komunikatu RODO w AdMob, prawdziwe nigdy */
   rodo=z.privacyOptionsRequirementStatus==='REQUIRED';if(!z.canRequestAds)return false;
   await AdMob.addListener(E.Showed,()=>{if(ruszyla)ruszyla()});await AdMob.addListener(E.Dismissed,zamknij);await AdMob.addListener(E.FailedToShow,zamknij);
   await AdMob.initialize({maxAdContentRating:MaxAdContentRating.ParentalGuidance});wczytaj();return true},

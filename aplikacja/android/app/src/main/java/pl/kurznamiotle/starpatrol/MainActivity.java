@@ -15,6 +15,9 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        // pasek przy aparacie w kolorze gry
+        getWindow().getDecorView().setBackgroundColor(0xFF2B0B2E);
+        ((android.view.View) getBridge().getWebView().getParent()).setBackgroundColor(0xFF2B0B2E);
         pelnyEkran();
     }
 
