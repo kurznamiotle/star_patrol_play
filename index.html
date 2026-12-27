@@ -255,7 +255,7 @@ canvas{display:block}
 </div>
 
 <div id="pause" class="scr dim hide">
-<h2 id="pH">Pauza</h2>
+<h2 id="pH">Pauza</h2><p id="pPl" class="hide" style="font-size:15px;color:var(--mut)"></p>
 <button class="big" id="pGo">Lecimy dalej</button>
 <button class="sec" id="pRe">Od początku</button>
 <div class="row"><button class="sec" id="pMus"></button><button class="sec" id="pSnd"></button></div>
@@ -273,7 +273,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=6; /* taki sam numer w wersja.json */
+const VER=7; /* taki sam numer w wersja.json */
 const SIEC=6; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -326,11 +326,12 @@ mirS([[TX('Morska Mgławica'),1],[TX('Różowe Pierścienie'),2],[TX('Szmaragdow
 SEK.push({n:TX('Turkusowa Zorza'),c:['#0a1230','#12405a','#3fd0d8'],pl:['#bfeaff','#2a5a9a']},{n:TX('Fioletowa Sieć'),c:['#0e0a1c','#3a1f5c','#a868d8'],pl:['#e6c4ff','#5a2f8c'],ring:1},{n:TX('Morze Lawy'),c:['#120c0e','#4a2018','#e0602a'],pl:['#6b4a44','#1c1012']},{n:TX('Miedziane Wiry'),c:['#1c0c08','#5c3218','#d89a48'],pl:['#f2cf94','#8a4a20'],ring:1},
  {n:TX('Złote Wydmy'),c:['#16120a','#4f4020','#d8b458'],pl:['#f7e3ae','#a87a2c']},{n:TX('Kosmiczna Dżungla'),c:['#04140f','#184a34','#58b07a'],pl:['#c8f0b0','#2c7048']},{n:TX('Gniazdo Feniksa'),c:['#1a0806','#6a2414','#f07838'],pl:['#ffd08a','#b0401c'],ring:1},{n:TX('Horyzont Zdarzeń'),c:['#08080e','#2a2840','#c89878'],pl:['#3a3448','#0a0a12'],np:1});
 mirS([[TX('Różowa Zorza'),2],[TX('Zielona Sieć'),2],[TX('Morze Trucizny'),1],[TX('Szafirowe Wiry'),2],[TX('Fioletowe Wydmy'),2],[TX('Purpurowa Dżungla'),2],[TX('Lodowe Gniazdo'),1],[TX('Koniec Wszystkiego'),1]],16);
+const plotno=(w,h)=>window.OffscreenCanvas?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h}),utrwal=c=>c.transferToImageBitmap?c.transferToImageBitmap():c;
 function recolor(im,m){
- try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
+ try{const c=plotno(im.width,im.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
   const D=x.getImageData(0,0,c.width,c.height),d=D.data;
   for(let i=0;i<d.length;i+=4){const a=d[i],b=d[i+1],e=d[i+2];if(m===3){d[i]=255-a;d[i+1]=255-b;d[i+2]=255-e}else if(m===1){d[i]=b;d[i+1]=e;d[i+2]=a}else{d[i]=e;d[i+1]=a;d[i+2]=b}}
-  x.putImageData(D,0,0);return c}catch(e){return im}
+  x.putImageData(D,0,0);return utrwal(c)}catch(e){return im}
 }
 const lustro=()=>SEK[sek].mir,zle=()=>sek>7; /* lustro: kolory, zle: groźniejsze zachowania od poziomu 81 */
 const bossS=()=>sek%8+(sek>15?8:0);
@@ -528,7 +529,7 @@ function reklama(dalej){
  if(ac)ac.suspend();NAT.pokaz(()=>{w=1;adT=Date.now();adL=sv.rl},go)}
 
 /* ===== EKRAN ===== */
-const $=i=>document.getElementById(i),cv=$('cv'),W=400;let g=cv.getContext('2d');
+const $=i=>document.getElementById(i),cv=$('cv'),W=400;let g=cv.getContext('2d',{alpha:false});
 let H=800,K=1;
 function size(){
  const h=innerHeight,w=Math.min(innerWidth,h*.64),d=Math.min(devicePixelRatio||1,2);
@@ -583,7 +584,9 @@ function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 /* ===== RYSUNKI ===== */
 const OUT='#2a1030',SP={};
 const PIC={},BIG={osa:60,kanonier:64,mina:60,krazownik:88,meduza:62,zolw:78,duch:64,ul:108,dron:32,snajper:84,dwojak:58,polowka:44,medyk:62,tarcznik:76,torpeda:82,jez:64,boss1:185,boss2:190,boss3:186,boss4:222,boss5:206,boss6:202,boss7:182,boss8:216,boss9:222,boss10:214,boss11:200,boss12:206,boss13:196,boss14:216,boss15:216,boss16:232,krysztal:29,p_hp:42,p_star:42,p_bomb:42,rakieta:34}; /* wysokość obrazków w grze */
-function loadPics(only){return Promise.all(Object.keys(IMAGES).filter(n=>!only||n.startsWith(only)).map(n=>new Promise(ok=>{const im=new Image();im.onload=()=>{PIC[n]=im;ok()};im.onerror=ok;im.src=src(n);setTimeout(ok,5000)})))}
+/* rozpakowuje obrazek od razu, w rozmiarze ekranu; inaczej telefon robi to w locie i gra na chwilę przycina */
+async function gotowy(im,h){try{const H1=h?Math.min(im.height,Math.ceil(h*Math.max(K,1.5)*1.1)):im.height;return await createImageBitmap(im,h&&H1<im.height?{resizeHeight:H1,resizeWidth:Math.round(im.width*H1/im.height),resizeQuality:'high'}:{})}catch(e){return im}}
+function loadPics(only){return Promise.all(Object.keys(IMAGES).filter(n=>!only||n.startsWith(only)).map(n=>new Promise(ok=>{const im=new Image();im.onload=()=>gotowy(im,BIG[n]).then(q=>{PIC[n]=q;ok()});im.onerror=ok;im.src=src(n);setTimeout(ok,5000)})))}
 function mk(name,w,h,fn){
  const im=PIC[name];if(im){SP[name]={c:im,w:(BIG[name]||h)*im.width/im.height,h:BIG[name]||h};return}
  const s=3,c=document.createElement('canvas');c.width=w*s;c.height=h*s;
@@ -672,12 +675,17 @@ const GL={w:glow('#fff4e2ff'),o:glow('#ff9a4dff'),r:glow('#ff3b5fcc'),m:glow('#7
 const FIRE=PAINT.fire.map(q=>q.w?glow(q.w+'ff'):null),fireG=()=>{const i=PT().fire;return PAINT.fire[i]&&PAINT.fire[i].rb?FIRE[1+(clock*3|0)%5]:FIRE[i]||GL.o};
 function shotN(b){const i=PT().shot,q=PAINT.shot[i];if(!i||!q)return'kula'+Math.max(G&&G.star>0?2:0,Math.min(4,sv.up.gun>>1));return'kulaP'+(q.rb?1+(b.c||0)%5:i)}
 const whites={};
-function white(n){const s=SP[n];if(whites[n]?.src===s.c)return whites[n].c;const c=document.createElement('canvas');c.width=s.c.width;c.height=s.c.height;const x=c.getContext('2d');x.drawImage(s.c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#fff8';x.fillRect(0,0,c.width,c.height);whites[n]={c,src:s.c};return c}
+function white(n){const s=SP[n];if(whites[n]?.src===s.c)return whites[n].c;const c=plotno(s.c.width,s.c.height),x=c.getContext('2d');x.drawImage(s.c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='#fff8';x.fillRect(0,0,c.width,c.height);const q=utrwal(c);whites[n]={c:q,src:s.c};return q}
+/* przed lotem rysuje raz wszystko, co się w nim pojawi, żeby pierwszy wróg danego rodzaju nie przycinał gry (zaraz zasłoni to tło) */
+function rozgrzej(){
+ const L=Object.keys(EN).map(k=>look(k));if(!G.endless&&G.n%SL===0)L.push(look('boss'+(bossS()+1)));
+ for(const n of L)if(SP[n]){spr(n,200,H/2);spr(n,200,H/2,.1,1,1)}
+ for(const n of['krysztal','p_hp','p_star','p_bomb','zla','rakieta','kula0','kula1','kula2','kula3','kula4','kulaW'])if(SP[n])spr(n,200,H/2,.1)}
 function spr(n,x,y,a=0,s=1,fl){const o=SP[n],im=fl?white(n):o.c;if(a){g.save();g.translate(x,y);g.rotate(a);g.drawImage(im,-o.w*s/2,-o.h*s/2,o.w*s,o.h*s);g.restore()}else g.drawImage(im,x-o.w*s/2,y-o.h*s/2,o.w*s,o.h*s)}
 
 /* ===== TŁO ===== */
 let sek=0,bgC,bgY=0,BH=1000,planet={x:290,y:200,r:80};
-function loadBg(i){const k='tlo'+i;if(PIC[k])return Promise.resolve();return new Promise(ok=>{const im=new Image();im.onload=()=>{PIC[k]=SEK[i].mir?recolor(im,SEK[i].mir):im;for(const q in PIC)if(q.startsWith('tlo')&&Math.abs(q.slice(3)-i)>1&&+q.slice(3)!==sek)delete PIC[q];if(sek===i&&mode)useBg(i);ok()};im.onerror=()=>{if(sek===i)useBg(i);ok()};im.src='img/tlo'+(i%8+(i>15?8:0))+'.webp'})}
+function loadBg(i){const k='tlo'+i;if(PIC[k])return Promise.resolve();return new Promise(ok=>{const im=new Image();im.onload=async()=>{PIC[k]=SEK[i].mir?recolor(im,SEK[i].mir):await gotowy(im);for(const q in PIC)if(q.startsWith('tlo')&&Math.abs(q.slice(3)-i)>1&&+q.slice(3)!==sek)delete PIC[q];if(sek===i&&mode)useBg(i);ok()};im.onerror=()=>{if(sek===i)useBg(i);ok()};im.src='img/tlo'+(i%8+(i>15?8:0))+'.webp'})}
 function useBg(i){
  const S=SEK[i],pic=PIC['tlo'+i];BH=pic?W*pic.height/pic.width:1000;
  if(pic)bgC=pic;else{const c=document.createElement('canvas');c.width=W;c.height=BH;const x=c.getContext('2d');
@@ -764,9 +772,9 @@ function tutDraw(){const q=TU&&TU.i===0&&TUR[TU.k];if(!q)return;const y=q[1]*H;g
 $('tSkip').onclick=()=>{if(G&&G.tut)tutEnd()};
 function start(n,endless,sk){
  TU=null;for(const k of['tut','tSkip'])$(k).classList.add('hide');$('bBomb').classList.remove('puls');
- const u=sv.up;tryP=null;audio();back(sk!==undefined?sk:endless?R(secOf(cur())+1)|0:secOf(n));if(!endless&&n%SL>8&&SEK[sek+1])loadBg(sek+1);drawPlayer(u.gun);
+ const u=sv.up;tryP=null;audio();back(sk!==undefined?sk:endless?R(secOf(cur())+1)|0:secOf(n));drawPlayer(u.gun);
  G={n,endless,q:rng(n*977+(endless?Date.now()%9999:0)),t:0,w:0,waves:endless?1e9:6+Math.round(Math.min(n,46)*.15)+(n>DAL?3:0),next:1.8,qe:[],en:[],b:[],eb:[],mi:[],it:[],fx:[],tx:[],bm:[],hp:3+u.hp+SH().hp,max:3+u.hp+SH().hp,shd:u.shd,shT:0,inv:1.500,fire:0,mT:1,bomb:1+u.bmb,star:0,cry:0,kills:0,made:0,hits:0,since:0,boss:null,done:0,shake:0,warn:0,score:0,wg:Array.from({length:sv.wing.n},(_,i)=>({s:i?-1:1,x:200,y:H+80,f:.3*i})),wT:0,sc:0};
- if(lustro())for(const k in EN)look(k);if(lustro()&&!endless&&n%SL===0)look('boss'+(bossS()+1));P.x=200;P.y=H+60;G.intro=1;mode='play';ts=1;touch=null;show(null);hudB();
+ if(lustro())for(const k in EN)look(k);if(lustro()&&!endless&&n%SL===0)look('boss'+(bossS()+1));P.x=200;P.y=H+60;G.intro=1;mode='play';ts=1;touch=null;show(null);hudB();rozgrzej();
  const nw=!endless&&NOWI.find(x=>x[0]===n);if(nw){banner(nw[2]+'!',nw[3]);ban.t=4}else banner(CO?TX('Lecimy razem!'):endless?TX('Lot bez końca'):TX('Poziom {0}',n),SEK[sek].n);
 }
 let ban=null;function banner(a,b){ban={a,b,t:2.6};if(CO&&CO.host&&G&&G.w)all({t:'bn',a:naKlucz(a),b:naKlucz(b)})}
@@ -851,7 +859,7 @@ function beams(dt){
 function tidy(dt){
  for(const f of G.fx){f.t+=dt;if(f.k==='p'){f.x+=f.vx*dt;f.y+=f.vy*dt}if(f.t>f.l)f.dead=1}
  for(const t of G.tx){t.t+=dt;t.y-=35*dt;if(t.t>1.200)t.dead=1}
- for(const k of['bm','b','mi','en','eb','it','fx','tx'])G[k]=G[k].filter(o=>!o.dead&&!(k==='b'&&(o.y<-20||o.x<-30||o.x>W+30)));
+ for(const k of['bm','b','mi','en','eb','it','fx','tx']){const L=G[k];let j=0;for(let i=0;i<L.length;i++){const o=L[i];if(!o.dead&&!(k==='b'&&(o.y<-20||o.x<-30||o.x>W+30)))L[j++]=o}L.length=j}
 }
 function take(k){ /* premia trafia do tego, kto ją złapał */
  snd('pow');buzz(25);let s='';if(k==='p_hp'){G.hp=Math.min(G.max,G.hp+1);s=TX('Naprawa')}else if(k==='p_star'){G.star=8;s=TX('Super ogień!')}else{G.bomb++;hudB();s=TX('Bomba +1')}G.tx.push({x:clamp(P.x,80,320),y:P.y-50,s,t:0});
@@ -882,7 +890,7 @@ function step(dt){
   e.t+=dt;e.fl-=dt;
   if(e.isB){bossAI(e,dt,sh)}else{const d=EN[e.k],v=d.v*e.sp*(1+Math.min(lvl(),25)*.012);
    if(d.m==='sin'){e.y+=v*dt;e.x=e.bx+Math.sin(e.t*2.200)*e.amp}
-   else if(d.m==='swoop'){e.y+=v*dt;const ox=e.x;e.x=e.bx+Math.sin(e.t*1.700+e.ph)*e.amp;e.a=clamp((ox-e.x)*.12,-.6,.6)}
+   else if(d.m==='swoop'){e.y+=v*dt;e.x=e.bx+Math.sin(e.t*1.7+e.ph)*e.amp;e.a=-Math.cos(e.t*1.7+e.ph)*e.amp*.0034 /* przechył z prędkości skrętu, nie z długości klatki */}
    else if(d.m==='fall'){e.y+=v*dt;e.x+=e.vx*dt;e.a+=dt*(e.vx>0?1:-1)}
    else if(d.m==='ghost'){ /* 2 s widoczny, znika, pojawia się gdzie indziej */
     const c=e.t%2.900;e.al=c<2?1:c<2.350?1-(c-2)/.35:c<2.550?0:(c-2.550)/.35;
@@ -1036,9 +1044,12 @@ addEventListener('online',()=>syncRank());
 addEventListener('blur',()=>{touch=null;for(const k in keys)delete keys[k]});
 
 /* ===== PĘTLA ===== */
-let last=0,px=200;
+let last=0,px=200,dtS=1/60;
+const PL={n:0,s:0,max:0,zle:0}; /* pomiar płynności do wersji testowej */
 function loop(t){
- const dt=Math.min(.034,(t-last)/1000||0);last=t;clock+=dt;
+ const r=(t-last)/1000||0;last=t;if(r<.1)dtS+=(r-dtS)*.06; /* wygładza drobne wahania zegara */
+ const dt=Math.abs(r-dtS)<.005?dtS:Math.min(.034,r);clock+=dt;
+ if(mode==='play'&&r<1){PL.n++;PL.s+=r;PL.max=Math.max(PL.max,r);if(r>dtS*1.6)PL.zle++}
  if(mode==='play'){
   const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(!G.done&&!G.intro&&!G.down){P.x=clamp(P.x+kx*330*dt,24,W-24);P.y=clamp(P.y+ky*330*dt,H*.2,H-45)}
@@ -1390,6 +1401,7 @@ function shop(d){ /* mistrzostwo, skrzydłowy, malowanie */
  save();drawPlayer(sv.up.gun);badges();const y=$('hBox').scrollTop;hangar();$('hBox').scrollTop=y;
 }
 function finish(win){
+ if(win&&!G.endless&&SEK[secOf(G.n+1)])loadBg(secOf(G.n+1)); /* następne tło wczytuje się na ekranie wyniku, nie w locie */
  const n=G.n,pct=G.made?Math.min(1,G.kills/G.made):0;let st=0,bonus=0;
  if(G.endless){record(G.w);bonus=G.w*3}
  else if(win){st=1+(G.hits<=1?1:0)+(pct>=.9?1:0);bonus=20+n*3+st*5;sv.stars[n]=Math.max(st,sv.stars[n]||0);if(n===sv.unl)sv.unl=n+1;ev('level');if(!G.hits)ev('nohit');if(st===3)ev('star3');if(sv.diff>1)ev('hard');if(sv.diff===3)ev('zmora')}
@@ -1403,7 +1415,7 @@ function finish(win){
  sv.rl++;save();if(win&&n===SL)syncRank();$('eN').onclick=()=>reklama(()=>next?start(n+1):G.endless||!win?start(n,G.endless):start(5,true));
  $('eR').onclick=()=>reklama(()=>start(n,G.endless));$('eR').classList.toggle('hide',!win);const rk=!!(G.endless&&SB.url);$('eRk').classList.toggle('hide',!rk);$('eG').classList.toggle('hide',rk);if(rk){$('eT').textContent=TX('Fala {0}',G.w);drawRank();syncRank()}show('end');
 }
-function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save();$('pRe').classList.toggle('hide',!!CO);$('pH').textContent=typeof who==='string'?TX('Pauza: {0}',nameOf(who)):TX('Pauza');show('pause');if(CO&&typeof who!=='string')coPause()}
+function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save();$('pRe').classList.toggle('hide',!!CO);$('pH').textContent=typeof who==='string'?TX('Pauza: {0}',nameOf(who)):TX('Pauza');if(NAT&&NAT.test&&PL.n){$('pPl').classList.remove('hide');$('pPl').textContent=`Test: ${Math.round(PL.n/PL.s)} kl./s, przycięcia ${PL.zle} na ${PL.n}, najdłuższa klatka ${Math.round(PL.max*1000)} ms, ekran ${cv.width}x${cv.height}`}show('pause');if(CO&&typeof who!=='string')coPause()}
 $('bPause').onclick=()=>pause();$('bBomb').addEventListener('pointerdown',e=>{e.preventDefault();bomb()});
 $('pGo').onclick=()=>{audio();if(CO)return coGo();mode='play';show(null)};$('pRe').onclick=()=>G.tut?tut():start(G.n,G.endless);
 $('pQuit').onclick=()=>{if(CO)return coQuit();if(G.tut)sv.tut=1;sv.cry+=Math.round(G.cry*(1+sv.mas.mag*.05));if(G.endless)record(G.w);save();if(G.endless)syncRank();menu()};
