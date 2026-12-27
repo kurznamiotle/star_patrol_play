@@ -273,7 +273,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=7; /* taki sam numer w wersja.json */
+const VER=8; /* taki sam numer w wersja.json */
 const SIEC=6; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -544,9 +544,11 @@ let ac,noise;
 function audio(){
  if(!sv.snd&&!sv.mus)return;
  try{ac=ac||new (window.AudioContext||webkitAudioContext)();if(ac.state==='suspended')ac.resume();
- if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}musOn()}catch(e){}
+ if(!noise){noise=ac.createBuffer(1,ac.sampleRate*.6,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}efekty();musOn()}catch(e){}
 }
-/* ===== MUZYKA: spokojny ambient składany na żywo ===== */
+/* Dźwięki i muzyka powstają raz, zawczasu, poza główną pracą gry. W locie są tylko odtwarzane, bo składanie ich na żywo przycinało obraz. */
+function nagraj(len,kan,hz,fn){const o=new (window.OfflineAudioContext||webkitOfflineAudioContext)(kan,Math.ceil(len*hz),hz);fn(o);return new Promise((ok,zle)=>{o.oncomplete=e=>ok(e.renderedBuffer);const p=o.startRendering();if(p&&p.catch)p.catch(zle)})}
+/* ===== MUZYKA: spokojny ambient nagrany zawczasu, osobny dla każdej tonacji ===== */
 const CHORD=[[0,7,10,15],[-4,3,7,12],[3,7,10,14],[-2,5,9,14],[0,7,12,15],[-7,0,5,8],[-4,3,8,12],[-5,2,7,10]],KEYS=[0,3,-2,-4,2,-5,5,-3],BEAT=.42;
 function band(c,out){ /* pogłos i echo */
  const m=c.createGain(),v=c.createConvolver(),n=c.sampleRate*2.600|0,b=c.createBuffer(2,n,c.sampleRate);
@@ -558,27 +560,40 @@ function band(c,out){ /* pogłos i echo */
 function beat(B,t,key,boss){
  const c=B.c,i=B.step++,ch=CHORD[(i/16|0)%8],hz=s=>220*2**((s+key)/12);
  const v=(type,f,len,at,vol,cut,echo)=>{const o=c.createOscillator(),a=c.createGain(),l=c.createBiquadFilter();o.type=type;o.frequency.value=f;o.detune.value=Math.random()*12-6;l.type='lowpass';l.frequency.value=cut;a.gain.setValueAtTime(.0001,t);a.gain.linearRampToValueAtTime(vol,t+at);a.gain.exponentialRampToValueAtTime(.0005,t+len);o.connect(l).connect(a).connect(B.m);if(echo)a.connect(B.e);o.start(t);o.stop(t+len+.05)};
+ if(boss){if(i%2===0)v('triangle',hz(ch[0]-12),.5,.01,.13,500);return} /* osobna ścieżka: puls przy bossie */
  if(i%16===0){for(const s of ch){v('sawtooth',hz(s),9.500,2.800,.028,620);v('triangle',hz(s-12),9.500,2.200,.05,700)}v('sine',hz(ch[0]-24),8.500,1.200,.16,400)}
  if(i%2===0?Math.random()<.6:Math.random()<.22)v('triangle',hz(ch[Math.random()*4|0]+(Math.random()<.35?24:12)),1.700,.012,.055,2400,1);
  if(i%32===20)v('sine',hz(ch[3]+24),3.500,.35,.035,3000,1);
- if(boss&&i%2===0)v('triangle',hz(ch[0]-12),.5,.01,.13,500);
 }
-let mus;
+let mus;const MUZ=new Map(),MK=()=>KEYS[sek%8]+(lustro()?-1:0);
+function utwor(key){ /* 54 sekundy w pętli; ogon pogłosu z końca nakłada się na początek, więc nie słychać szwu */
+ if(!MUZ.has(key)){if(MUZ.size>2)MUZ.delete(MUZ.keys().next().value);const hz=24000,N=Math.round(128*BEAT*hz);
+  MUZ.set(key,Promise.all([0,1].map(async boss=>{const b=await nagraj(N/hz+10,boss?1:2,hz,o=>{const B=band(o,o.destination);for(let i=0;i<128;i++)beat(B,i*BEAT+.01,key,boss)}),L=ac.createBuffer(b.numberOfChannels,N,hz);
+   for(let c=0;c<b.numberOfChannels;c++){const x=b.getChannelData(c),y=L.getChannelData(c);y.set(x.subarray(0,N));for(let i=N;i<x.length;i++)y[i-N]+=x[i]}return L})))}
+ return MUZ.get(key)}
+async function graj(){ /* zmienia utwór, gdy zmieni się sektor */
+ const key=MK();if(!mus||mus.key===key||mus.czeka)return;mus.czeka=1;
+ try{const[L,LB]=await utwor(key),t=ac.currentTime+.05,o=mus.gra,g=ac.createGain(),gb=ac.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+1.5);gb.gain.value=0;gb.connect(g);g.connect(mus.out);
+  const s=[[L,g],[LB,gb]].map(([b,w])=>{const q=ac.createBufferSource();q.buffer=b;q.loop=true;q.connect(w);q.start(t);return q});
+  if(o){o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(1,t);o.g.gain.linearRampToValueAtTime(0,t+1.5);for(const q of o.s)q.stop(t+1.6)}mus.gra={s,g,gb};mus.key=key;mus.boss=false}catch(e){}mus.czeka=0}
 function musOn(){
  if(!ac)return;
- if(!mus&&sv.mus){const out=ac.createGain();out.gain.value=.0001;out.connect(ac.destination);mus=band(ac,out);mus.out=out;mus.next=ac.currentTime+.15;
-  setInterval(()=>{if(ac.state!=='running'||!sv.mus)return;if(mus.next<ac.currentTime)mus.next=ac.currentTime+.1;while(mus.next<ac.currentTime+.7){beat(mus,mus.next,KEYS[sek%8]+(lustro()?-1:0),G&&G.boss);mus.next+=BEAT}},200)}
- if(mus)mus.out.gain.setTargetAtTime(sv.mus?.8:.0001,ac.currentTime,sv.mus?1:.15);
+ if(!mus&&sv.mus){const out=ac.createGain();out.gain.value=.0001;out.connect(ac.destination);mus={out};
+  setInterval(()=>{if(ac.state!=='running'||!sv.mus)return;graj();const b=!!(G&&G.boss);if(mus.gra&&b!==mus.boss){mus.boss=b;mus.gra.gb.gain.setTargetAtTime(b?1:0,ac.currentTime,.3)}},400)}
+ if(mus){if(sv.mus)graj();mus.out.gain.setTargetAtTime(sv.mus?.8:.0001,ac.currentTime,sv.mus?1:.15)}
 }
-let lastS={};
+let lastS={},SFX=null;
+function efekty(){
+ if(SFX)return;SFX={};const Z={boom:[.3,(b)=>b(1400,.28,.22)],big:[.62,(b,t)=>{b(2200,.6,.5);t(120,35,.6,.3,'sine')}],gem:[.1,(b,t)=>t(990,1500,.08,.05)],pow:[.3,(b,t)=>[523,659,784].forEach((f,i)=>t(f,f,.14,.1,'triangle',i*.07))],
+  hit:[.37,(b,t)=>{b(700,.35,.4);t(200,60,.3,.25,'sawtooth')}],shd:[.22,(b,t)=>t(600,240,.2,.12,'sine')],warn:[1,(b,t)=>[0,.35,.7].forEach(d=>t(330,220,.28,.14,'sawtooth',d))],win:[.72,(b,t)=>[523,659,784,1046].forEach((f,i)=>t(f,f,.3,.12,'triangle',i*.13))],click:[.08,(b,t)=>t(500,700,.06,.06)]};
+ for(const k in Z)nagraj(Z[k][0],1,44100,c=>{
+  const tone=(f,f2,len,v,type='triangle',dl=0)=>{const o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.setValueAtTime(f,dl);o.frequency.exponentialRampToValueAtTime(f2,dl+len);a.gain.setValueAtTime(0,0);a.gain.setValueAtTime(v,dl);a.gain.exponentialRampToValueAtTime(.0008,dl+len);o.connect(a).connect(c.destination);o.start(dl);o.stop(dl+len)};
+  const boom=(f,len,v)=>{const s=c.createBufferSource(),l=c.createBiquadFilter(),a=c.createGain();s.buffer=noise;l.type='lowpass';l.frequency.setValueAtTime(f,0);l.frequency.exponentialRampToValueAtTime(60,len);a.gain.setValueAtTime(v,0);a.gain.exponentialRampToValueAtTime(.001,len);s.connect(l).connect(a).connect(c.destination);s.start(0);s.stop(len)};
+  Z[k][1](boom,tone)}).then(b=>SFX[k]=b,()=>{})}
 function snd(k){
- if(!sv.snd||!ac||ac.state!=='running')return;
+ if(!sv.snd||!ac||ac.state!=='running'||!SFX||!SFX[k])return;
  const t=ac.currentTime;if(t-(lastS[k]||0)<.05)return;lastS[k]=t;
- const tone=(f,f2,len,v,type='triangle',dl=0)=>{const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t+dl);o.frequency.exponentialRampToValueAtTime(f2,t+dl+len);a.gain.setValueAtTime(v,t+dl);a.gain.exponentialRampToValueAtTime(.0008,t+dl+len);o.connect(a).connect(ac.destination);o.start(t+dl);o.stop(t+dl+len)};
- const boom=(f,len,v)=>{const s=ac.createBufferSource(),l=ac.createBiquadFilter(),a=ac.createGain();s.buffer=noise;l.type='lowpass';l.frequency.setValueAtTime(f,t);l.frequency.exponentialRampToValueAtTime(60,t+len);a.gain.setValueAtTime(v,t);a.gain.exponentialRampToValueAtTime(.001,t+len);s.connect(l).connect(a).connect(ac.destination);s.start(t);s.stop(t+len)};
- ({boom:()=>boom(1400,.28,.22),big:()=>{boom(2200,.6,.5);tone(120,35,.6,.3,'sine')},gem:()=>tone(R(880,1100),1500,.08,.05),pow:()=>[523,659,784].forEach((f,i)=>tone(f,f,.14,.1,'triangle',i*.07)),
- hit:()=>{boom(700,.35,.4);tone(200,60,.3,.25,'sawtooth')},shd:()=>tone(600,240,.2,.12,'sine'),warn:()=>[0,.35,.7].forEach(d=>tone(330,220,.28,.14,'sawtooth',d)),win:()=>[523,659,784,1046].forEach((f,i)=>tone(f,f,.3,.12,'triangle',i*.13)),click:()=>tone(500,700,.06,.06)})[k]();
-}
+ const s=ac.createBufferSource();s.buffer=SFX[k];if(k==='gem')s.playbackRate.value=R(.89,1.11);s.connect(ac.destination);s.start()}
 function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
 /* ===== RYSUNKI ===== */
@@ -1049,7 +1064,7 @@ const PL={n:0,s:0,max:0,zle:0}; /* pomiar płynności do wersji testowej */
 function loop(t){
  const r=(t-last)/1000||0;last=t;if(r<.1)dtS+=(r-dtS)*.06; /* wygładza drobne wahania zegara */
  const dt=Math.abs(r-dtS)<.005?dtS:Math.min(.034,r);clock+=dt;
- if(mode==='play'&&r<1){PL.n++;PL.s+=r;PL.max=Math.max(PL.max,r);if(r>dtS*1.6)PL.zle++}
+ if(mode==='play'&&r<1&&G.t>1){PL.n++;PL.s+=r;PL.max=Math.max(PL.max,r);if(r>dtS*1.6)PL.zle++}
  if(mode==='play'){
   const kx=(keys.ArrowRight?1:0)-(keys.ArrowLeft?1:0),ky=(keys.ArrowDown?1:0)-(keys.ArrowUp?1:0);
   if(!G.done&&!G.intro&&!G.down){P.x=clamp(P.x+kx*330*dt,24,W-24);P.y=clamp(P.y+ky*330*dt,H*.2,H-45)}
@@ -1446,7 +1461,7 @@ try{if(!NAT&&'serviceWorker'in navigator&&location.protocol==='https:')navigator
 /* aplikacja: przycisk Wstecz i polityka prywatności w przeglądarce */
 function wstecz(){const e=[...document.querySelectorAll('.scr:not(.hide)')][0],b=e&&e.querySelector('.top .bk:not(.hide)');if(!e)pause();else if(e.id==='pause')$('pGo').click();else if(e.id==='end')menu();else if(b)b.click();else NAT.wyjdz()}
 if(NAT){NAT.wstecz(wstecz);const a=document.querySelector('#settings a');a.href='https://kurznamiotle.github.io/star_patrol_play/'+a.getAttribute('href')}
-async function boot(d){if(d&&d.sv)merge(d.sv);size();sek=secOf(Math.min(sv.unl,LAST));await Promise.all([loadPics(),loadBg(sek),Promise.race([fontOk,new Promise(k=>setTimeout(k,2500))])]);sprites();badges();menu();if(!sv.pil)pilots();syncRank().then(reklamaInit);requestAnimationFrame(loop)}
+async function boot(d){if(d&&d.sv)merge(d.sv);size();sek=secOf(Math.min(sv.unl,LAST));await Promise.all([loadPics(),loadBg(sek),Promise.race([fontOk,new Promise(k=>setTimeout(k,2500))])]);sprites();badges();sndT();menu();if(!sv.pil)pilots();syncRank().then(reklamaInit);requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>({sv}));
 if(hot&&hot.ready)hot.ready(boot);else boot(hot&&hot.data);
