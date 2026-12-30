@@ -141,6 +141,7 @@ Object.assign(TLUM,{
 "Drony zestrzeliwują pociski lecące w Ciebie":"Drones shoot down bullets heading for you",
 "Bez skórki":"No skin",
 "Rekin":"Shark",
+"Od poziomu {0}":"From level {0}",
 "Tygrys":"Tiger",
 "Lodowiec":"Glacier",
 "Magma":"Magma",
