@@ -458,6 +458,8 @@ Object.assign(TLUM,{
 "Nie udało się":"Failed",
 "Bomba":"Bomb",
 "bomba":"bomb",
+"bomby":"bombs",
+"bomb":"bombs",
 "Ustawienia":"Settings",
 "Ranking":"Ranking",
 "Leć!":"Fly!",

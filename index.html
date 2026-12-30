@@ -274,7 +274,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=13; /* taki sam numer w wersja.json */
+const VER=14; /* taki sam numer w wersja.json */
 const SIEC=7; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -830,7 +830,7 @@ function start(n,endless,sk){
  const nw=!endless&&!gal&&NOWI.find(x=>x[0]===n);if(nw){banner(nw[2]+'!',nw[3]);ban.t=4}else banner(CO?TX('Lecimy razem!'):endless?TX('Lot bez końca'):TX('Poziom {0}',n),gal?TX('Galaktyka {0}',gal+1)+': '+SEK[sek].n:SEK[sek].n);
 }
 let ban=null;function banner(a,b){ban={a,b,t:2.6};if(CO&&CO.host&&G&&G.w)all({t:'bn',a:naKlucz(a),b:naKlucz(b)})}
-function hudB(){$('bombN').textContent=G.bomb;$('bBomb').classList.toggle('none',!G.bomb)}
+function hudB(){const n=G.bomb;$('bombN').textContent=n;$('bombN').nextElementSibling.textContent=n===1?TX('bomba'):n%10>1&&n%10<5&&(n<10||n>20)?TX('bomby'):TX('bomb');$('bBomb').classList.toggle('none',!G.bomb)}
 /* siła wrogów: kampania rośnie o pół stopnia na poziom */
 const HARD=60; /* od tej fali tryb Bez końca przyspiesza */
 const HPR=.2,moc=()=>G.endless?0:clamp((gn()-DAL)/160,0,1); /* Daleki kosmos: 0 na poziomie 160, 1 na 320 */
