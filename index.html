@@ -274,8 +274,8 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=16; /* taki sam numer w wersja.json */
-const SIEC=7; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
+const VER=17; /* taki sam numer w wersja.json */
+const SIEC=8; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
 const LANGS=[['pl','Polski'],['en','English']],TLUM={};
@@ -295,7 +295,7 @@ if(LANG!=='pl'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_
    Wrogowie i bossowie patrzą W DÓŁ, statek gracza W GÓRĘ. Brak wpisu = rysunek z kodu.
    Nazwy: gracz spodek osa kanonier skala odlamek mina krazownik boss1 boss2 boss3 boss4 */
 const IMAGES={};
-for(const n of ['gracz','gracz1','gracz2','gracz3','gracz4','gracz5','gracz6','gracz7','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','skrzyd3','skorka1','skorka2','skorka3','skorka4','skorka5','skorka6','skorka7','skorka8','skorka9','skorka10'])IMAGES[n]='img/'+n+'.webp';
+for(const n of ['gracz','gracz1','gracz2','gracz3','gracz4','gracz5','gracz6','gracz7','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','skrzyd3','skorka1','skorka2','skorka3','skorka4','skorka5','skorka6','skorka7','skorka8','skorka9','skorka10','dskin1','dskin2','dskin3','dskin4','dskin5','dskin6','dskin7','dskin8','dskin9','dskin10'])IMAGES[n]='img/'+n+'.webp';
 
 /* ===== PILOCI ===== imię wpisuje gracz; w zapisie i rankingu małymi literami, '+' jest zajęty na nazwy załóg */
 const NMAX=10,cleanN=t=>String(t==null?'':t).normalize('NFC').replace(/[^\p{L}\p{N} -]/gu,'').replace(/^[ -]+/,'').replace(/ {2,}/g,' ').slice(0,NMAX),pilK=t=>cleanN(t).trim().toLowerCase();
@@ -381,20 +381,21 @@ const SHIPS=[{n:TX('Kometa'),t:TX('Do wszystkiego'),c:0,d:1,r:1,hp:0,g:1.250,hit
  {n:TX('Grom'),t:TX('Rakiety dwa razy częściej, 1 pancerz mniej'),c:4000,d:1,r:1.050,hp:-1,g:1.350,hit:14,e:6.700,mr:2,st:11},
  {n:TX('Nova'),t:TX('Najmocniejsza: strzał, szybkość i 2 pancerze więcej'),c:15000,d:1.500,r:1.300,hp:2,g:1.400,hit:13,e:6.400,from:240,st:12}]; /* kr kryształy, mr częstość rakiet, st styl napisu */
 const SH=()=>SHIPS[sv.ship]||SHIPS[0],stN=i=>(SHIPS[i]||{}).st||i||0,krM=()=>(1+sv.mas.mag*.05)*(SH().kr||1);
-const COST=[45,95,170,270,400,550,720,920,1150,1400,1700,2000,2400,2800,3300];
+const COST=[50,120,230,370,530,700,870,1040,1230,1450,1900,2400,3000,3700,4500];
 
 /* MISTRZOSTWO: stopnie po Max. b opis, m granica (0 = bez końca) */
 const MAS={gun:{m:0,b:n=>TX('+{0}% obrażeń dział',n*3)},rate:{m:30,b:n=>TX('+{0}% szybkości ognia',n*2)},hp:{m:25,b:n=>TX('{0}% szans, że trafienie nie zaszkodzi',n*2)},shd:{m:20,b:n=>TX('Tarcza wraca o {0}% szybciej',n*2)},
  mis:{m:0,b:n=>TX('+{0}% obrażeń rakiet',n*4)},mag:{m:20,b:n=>TX('+{0}% zebranych kryształów',n*5)},bmb:{m:10,b:n=>TX('+{0}% obrażeń bomby u bossów',n*8)}};
-const masC=k=>600+150*sv.mas[k],masOk=k=>!MAS[k].m||sv.mas[k]<MAS[k].m;
+const masC=k=>1000+300*sv.mas[k]+40*Math.max(0,sv.mas[k]-10)**2,masOk=k=>!MAS[k].m||sv.mas[k]<MAS[k].m;
 /* SKRZYDŁOWY */
 const WING=[{k:'n',n:TX('Skrzydłowy'),d:[TX('Mały dron, który leci obok i strzela razem z Tobą'),TX('Drugi dron po drugiej stronie'),TX('Dwa drony w szyku')],c:[3000,9000]},
- {k:'d',n:TX('Siła dronów'),d:TX('Mocniejsze strzały'),c:[400,600,850,1100,1400,1750,2100,2500,3000,3500]},
- {k:'r',n:TX('Refleks'),d:TX('Drony strzelają częściej'),c:[400,650,900,1250,1600,2000,2500,3000]},
- {k:'t',n:TX('Obrońca'),d:TX('Drony zestrzeliwują pociski lecące w Ciebie'),c:[800,1300,2000,2900,4000]}];
+ {k:'d',n:TX('Siła dronów'),d:TX('Mocniejsze strzały'),c:[400,630,930,1250,1650,2140,2660,3280,4070,4900]},
+ {k:'r',n:TX('Refleks'),d:TX('Drony strzelają częściej'),c:[400,690,1000,1460,1970,2570,3360,4200]},
+ {k:'t',n:TX('Obrońca'),d:TX('Drony zestrzeliwują pociski lecące w Ciebie'),c:[800,1460,2500,3990,6000]}];
 /* MALOWANIE: hull h barwa, s nasycenie, v jasność; shot i fire to kolory */
 const PAINT={skin:[{n:TX('Bez skórki'),c:0,w:'#ffffff14'},{n:TX('Rekin'),c:150,im:'skorka1'},{n:TX('Husaria'),c:200,im:'skorka2'},{n:TX('Smok'),c:250,im:'skorka3'},{n:TX('Galaktyka'),c:300,im:'skorka4'},
  {n:TX('Tygrys'),c:200,im:'skorka5',st:5},{n:TX('Lodowiec'),c:200,im:'skorka6',st:6},{n:TX('Magma'),c:250,im:'skorka7'},{n:TX('Kościotrup'),c:250,im:'skorka8'},{n:TX('Neon'),c:300,im:'skorka9',st:7},{n:TX('Jednorożec'),c:300,im:'skorka10',st:8}],
+ dron:[{n:TX('Bez skórki'),c:0,w:'#ffffff14'},{n:TX('Rekinek'),c:60,im:'dskin1'},{n:TX('Pingwinek'),c:60,im:'dskin2'},{n:TX('Tygrysek'),c:80,im:'dskin3'},{n:TX('Smoczek'),c:80,im:'dskin4'},{n:TX('Kotek'),c:80,im:'dskin5'},{n:TX('Sówka'),c:80,im:'dskin6'},{n:TX('Kostek'),c:100,im:'dskin7'},{n:TX('Neonek'),c:100,im:'dskin8'},{n:TX('Kaczuszka'),c:100,im:'dskin9'},{n:TX('Jednorożek'),c:120,im:'dskin10'}],
  hull:[{n:TX('Fabryczny'),c:0,w:'#d8c9a8'},{n:TX('Szmaragd'),c:30,h:150,s:1,v:.95,w:'#16b867'},{n:TX('Lazur'),c:30,h:205,s:1,v:1.050,w:'#1e95e8'},{n:TX('Pomarańcz'),c:30,h:26,s:1.050,v:1.080,w:'#f58220'},{n:TX('Fiolet'),c:30,h:276,s:.85,v:1,w:'#8d3fe0'},{n:TX('Róż'),c:40,h:328,s:.75,v:1.100,w:'#f0509f'},{n:TX('Śnieżny'),c:40,h:210,s:.08,v:1.250,w:'#f2f6fb'},{n:TX('Czarny'),c:50,h:260,s:.35,v:.36,w:'#2c2638'},{n:TX('Złoty'),c:80,h:44,s:.95,v:1.200,w:'#ffc62e'}],
  shot:[{n:TX('Według dział'),c:0,w:'#fff0d2'},{n:TX('Błękit'),c:30,a:'#e6f6ff',b:'#2f9bff',w:'#2f9bff'},{n:TX('Szmaragd'),c:30,a:'#e2ffe9',b:'#2bd46a',w:'#2bd46a'},{n:TX('Fiolet'),c:30,a:'#f1e2ff',b:'#9a4dff',w:'#9a4dff'},{n:TX('Złoto'),c:40,a:'#fff7c2',b:'#ffb200',w:'#ffb200'},{n:TX('Biel'),c:40,a:'#ffffff',b:'#c9d6ea',w:'#ffffff'},{n:TX('Tęcza'),c:100,rb:1}],
  fire:[{n:TX('Klasyczne'),c:0,w:'#ff9a4d'},{n:TX('Niebieskie'),c:20,w:'#3aa0ff'},{n:TX('Zielone'),c:20,w:'#3fe07a'},{n:TX('Fioletowe'),c:30,w:'#a45cff'},{n:TX('Różowe'),c:30,w:'#ff5cae'},{n:TX('Białe'),c:30,w:'#e8f2ff'},{n:TX('Tęcza'),c:80,rb:1}]};
@@ -402,7 +403,7 @@ let tryP=null;const PT=()=>tryP||sv.paint;
 
 /* ===== ZAPIS ===== */
 const KEY='star-patrol.v1';
-let sv={v:2,kod:'',zl:0,bezR:0,nagZ:0,rl:0,tut:0,pil:'',endl:false,unl:1,stars:{},ng:{g:0,u:{},s:{}},cry:0,up:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},snd:true,mus:true,rec:0,recs:{},recS:{},ship:0,own:[0],st:{kill:0,gem:0,mis:0,nohit:0},bad:{},day:null,str:0,last:'',mas:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},wing:{n:0,d:0,r:0,t:0},co:{},paint:{skin:0,hull:0,shot:0,fire:0},pOwn:{skin:[0],hull:[0],shot:[0],fire:[0]}};
+let sv={v:2,kod:'',zl:0,bezR:0,nagZ:0,rl:0,tut:0,pil:'',endl:false,unl:1,stars:{},ng:{g:0,u:{},s:{}},cry:0,up:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},snd:true,mus:true,rec:0,recs:{},recS:{},ship:0,own:[0],st:{kill:0,gem:0,mis:0,nohit:0},bad:{},day:null,str:0,last:'',mas:{gun:0,rate:0,hp:0,shd:0,mis:0,mag:0,bmb:0},wing:{n:0,d:0,r:0,t:0},co:{},paint:{skin:0,dron:0,hull:0,shot:0,fire:0},pOwn:{skin:[0],dron:[0],hull:[0],shot:[0],fire:[0]}};
 function merge(o){
  if(o&&o.up&&!o.v){o={...o,v:2,endl:o.unl>5};if(o.day&&o.day.i===9&&o.unl<=10)o.day=null} /* stary zapis z 20 poziomami */
  if(o&&o.up){sv={...sv,...o,co:{...o.co},recs:{...o.recs},recS:{...o.recS},up:{...sv.up,...o.up},st:{...sv.st,...o.st},mas:{...sv.mas,...o.mas},wing:{...sv.wing,...o.wing},paint:{...sv.paint,...o.paint},pOwn:{...sv.pOwn,...o.pOwn},bad:{...o.bad},stars:{...o.stars},ng:{g:0,...o.ng,u:{...(o.ng||{}).u},s:{...(o.ng||{}).s}}};if(sv.pil&&sv.rec&&!Object.keys(sv.recs).length)sv.recs[sv.pil]=sv.rec}}
@@ -686,7 +687,9 @@ function skinImg(pil=sv.pil){const q=PAINT.skin[PT().skin];return q&&q.im&&PIC[q
 const shipSrc=i=>{const o=paintShip(i);return o&&o.toDataURL?(o.url=o.url||o.toDataURL()):src('gracz'+(i||''))};
 /* dron zmienia wygląd od 4. i od 8. stopnia siły; granat maluje się razem z kadłubem */
 const wSt=()=>sv.wing.d>=8?3:sv.wing.d>=4?2:1;
-function drawWing(){const im=paintIm(PIC['skrzyd'+wSt()],[196,262]);if(im)SP.skrzyd={c:im,w:36*im.width/im.height,h:36}}
+/* wygląd drona: skórka albo zwykły dron w kolorze kadłuba; ta sama szerokość, żeby ogon czy uszy nie zmniejszały reszty */
+function dronIm(st){const q=PAINT.dron[PT().dron],s=q&&q.im&&PIC[q.im],im=s||paintIm(PIC['skrzyd'+st],[196,262]);return im&&(s?{c:im,w:50,h:50*im.height/im.width}:{c:im,w:36*im.width/im.height,h:36})}
+function drawWing(){const d=dronIm(wSt());if(d)SP.skrzyd=d}
 function drawPlayer(lv){drawWing();const im=skinImg()||paintShip(sv.ship);if(im){SP.gracz={c:im,w:84*im.width/im.height,h:84};return}mk('gracz',78,84,x=>{
  mir(x,()=>{
   if(lv>=1)pa(x,'M17-6h5v20h-5z',lg(x,'#fff','#8d8aa3',-6,14),2);
@@ -843,7 +846,7 @@ function add(k,x,o={}){const d=EN[k],D=TR,L=lvl()-1,hp=d.hp*(!G.endless&&gn()>DA
  if(!G.endless&&gn()>DAL&&!MINI[k]&&Math.random()<.05+moc()*.1+m2()*.06){e.el=1;e.hp=e.max=hp*2.500} /* elita: złota poświata, twardsza i szybciej strzela */
  G.en.push(e);if(!MINI[k]&&!o.free)G.made++}
 const bossI=()=>G.endless?((G.w/8|0)-1)%(sv.unl>320?clamp((sv.unl-321)/SL|0,0,8)+16:sv.unl>DAL?clamp((sv.unl-DAL-1)/SL|0,0,8)+8:clamp((sv.unl-1)/SL|0,1,8)):bossS();
-const BHP=[220,800,1600,3300,5000,6300,8800,12500,9500,11000,12500,14500,17000,19500,22500,27000,42000,44000,33000,52000,48000,34000,42000,66000,52000,57000,42000,68000,74000,54000,64000,105000,72000,31000,76000,60000,80000,72000,84000,120000,82000,35000,86000,70000,92000,84000,96000,140000],BHPE=[...BHP.slice(0,8),11500,11500,12000,12000,12500,12500,9500,15000,13500,12500,13500,12000,14000,13500,14500,18000];
+const BHP=[220,800,1600,3300,5000,6300,8800,12500,9500,11000,12500,14500,17000,19500,22500,27000,42000,44000,33000,52000,48000,34000,42000,66000,52000,57000,42000,68000,74000,54000,43000,105000,72000,31000,76000,60000,80000,72000,84000,120000,82000,35000,86000,70000,92000,84000,96000,140000],BHPE=[...BHP.slice(0,8),11500,11500,12000,12000,12500,12500,9500,15000,13500,12500,13500,12000,14000,13500,14500,18000];
 const BHPG=[52000,46000,48000,50000,50000,52000,52000,60000,42000,44000,40000,52000,50000,38000,42000,66000,50000,25000,52000,44000,54000,50000,56000,72000]; /* bossowie w następnych galaktykach */
 function addBoss(){const i=bossI(),D=TR,hp=(G.endless?BHPE[i]:G.gal?BHPG[i]*(1+sek*.012):BHP[sek])*D.hp*(G.endless?1+G.w*.03:1)*hpM();G.boss={id:nid(),k:'boss'+(i+1),i,x:200,bx:200,y:-120,hp,max:hp,t:0,r:62,fl:0,cd:2,ph:0,a:0,sa:0,isB:1};G.en.push(G.boss);G.made++}
 function shot(x,y,a,v,prz){if(G.eb.length<(CO?150:130)){v*=TR.sp*(1+Math.min(lvl(),25)*.01)*(1+moc()*.18+m2()*.07);G.eb.push({id:prz?-nid():nid(),x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v})}}
@@ -1220,7 +1223,7 @@ const coMsg=t=>{$('coMsg').textContent=t||''};
 const ZLE=/kurw|chuj|huj|pierdol|jeban|jebac|jebie|pizd|cipa|dziwk|szmata|pedal|ciota|fuck|shit|cunt|bitch|nigg|fagg|whore|hitler|nazi|penis|porn|rape/;
 const okN=k=>{k=pilK(k);const t=k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/[013457]/g,x=>({0:'o',1:'i',3:'e',4:'a',5:'s',7:'t'})[x]).replace(/[ -]/g,'');return!k||ZLE.test(t)?'pilot':k};
 function cleanLo(o){const z=(v,m)=>clamp(Math.floor(+v)||0,0,m),q=(a,M)=>Object.fromEntries(Object.keys(M).map(k=>[k,z(a&&a[k],M[k])]));o=o||{};
- return{up:q(o.up,Object.fromEntries(UPS.map(u=>[u.k,u.m2]))),mas:q(o.mas,{gun:200,rate:30,hp:25,shd:20,mis:200,mag:200,bmb:200}),wing:q(o.wing,Object.fromEntries(WING.map(u=>[u.k,u.c.length]))),ship:z(o.ship,SHIPS.length-1),paint:q(o.paint,{skin:PAINT.skin.length-1,hull:PAINT.hull.length-1,shot:PAINT.shot.length-1,fire:PAINT.fire.length-1})}}
+ return{up:q(o.up,Object.fromEntries(UPS.map(u=>[u.k,u.m2]))),mas:q(o.mas,{gun:200,rate:30,hp:25,shd:20,mis:200,mag:200,bmb:200}),wing:q(o.wing,Object.fromEntries(WING.map(u=>[u.k,u.c.length]))),ship:z(o.ship,SHIPS.length-1),paint:q(o.paint,{skin:PAINT.skin.length-1,dron:PAINT.dron.length-1,hull:PAINT.hull.length-1,shot:PAINT.shot.length-1,fire:PAINT.fire.length-1})}}
 const myInfo=()=>({tag:SP1&&SP1.ja?SP1.ja.tag:'',pil:sv.pil,lo:{up:sv.up,mas:sv.mas,wing:sv.wing,ship:sv.ship,paint:sv.paint}});
 /* Szukanie graczy: serwer wskazuje lot z wolnym miejscem albo każe założyć nowy. Lot rusza sam, także w pojedynkę, a inni dolatują w trakcie. */
 let mmN=0,mmBez=[];
@@ -1346,7 +1349,7 @@ function syncQ(){ /* statki pozostałych */
  const c=CO;c.q=c.crew.filter(m=>m.id!==CID).map(m=>{let q=c.q.find(x=>x.id===m.id);if(q){return q}
   const L=m.lo;q={id:m.id,n:m.n,pil:m.pil,lo:L,x:W*(m.n+.5)/4,y:H+60,hp:1,max:1,shd:0,star:0,down:0,rv:0,fire:0,mT:1,wT:0,sc:0,inv:0,vx:0,mag:L.up.mag,wg:Array.from({length:L.wing.n},(_,i)=>({s:i?-1:1,x:200,y:H+80,f:.3*i})),sp:'gracz',dr:'skrzyd'};
   const pt=L.paint,ks=PAINT.shot[pt.shot];q.kula=!pt.shot||!ks?'kula'+Math.min(4,L.up.gun>>1):'kulaP'+(ks.rb?1+m.n:pt.shot);q.fr=FIRE[pt.fire]||(pt.fire?FIRE[1+m.n]:GL.o);q.e=pt.skin?9.700:(SHIPS[L.ship]||SHIPS[0]).e||9.700;
-  {const t=tryP;tryP=pt;try{const o=skinImg(m.pil)||paintShip(L.ship,m.pil)||SP.gracz.c;SP['s_'+m.id]={c:o,w:84*o.width/o.height,h:84};q.sp='s_'+m.id;const d=paintIm(PIC['skrzyd'+(L.wing.d>=8?3:L.wing.d>=4?2:1)],[196,262]);if(d){SP['d_'+m.id]={c:d,w:36*d.width/d.height,h:36};q.dr='d_'+m.id}}finally{tryP=t}}
+  {const t=tryP;tryP=pt;try{const o=skinImg(m.pil)||paintShip(L.ship,m.pil)||SP.gracz.c;SP['s_'+m.id]={c:o,w:84*o.width/o.height,h:84};q.sp='s_'+m.id;const d=dronIm(L.wing.d>=8?3:L.wing.d>=4?2:1);if(d){SP['d_'+m.id]=d;q.dr='d_'+m.id}}finally{tryP=t}}
   return q});
 }
 function moveQ(dt){for(const q of CO.q){if(!q.on)continue;const k=Math.min(1,dt*20),ox=q.x;q.x+=(q.tx-q.x)*k;q.y+=(q.ty-q.y)*k;q.vx+=((q.x-ox)/(dt||.016)-q.vx)*Math.min(1,dt*10);if(!q.down&&!G.done)guns(q,q.lo,q,dt)}}
@@ -1497,15 +1500,15 @@ function hangar(t){
   const q=sv.mas[u.k],M=MAS[u.k],ok=masOk(u.k);return upRow(u.i,u.n,q?ok?TX('{0}, następnie {1}',M.b(q),M.b(q+1).match(/\+?\d+%/)[0]):M.b(q):TX('Następne: {0}',M.b(1)[0].toLowerCase()+M.b(1).slice(1)),`<div class="lvn">${TX('Mistrzostwo {0}',q)}${M.m?' / '+M.m:''}</div>`,buyB(`data-m="${u.k}"`,TX('mistrzostwo {0}',u.n),masC(u.k),ok?'':TX('Max')),'mas')}).join('');
  if(hT==='shp')h=`<div class="ships" style="grid-template-columns:1fr 1fr">`+SHIPS.map((x,i)=>[x,i]).sort((a,b)=>a[0].c-b[0].c).map(([x,i])=>{if(x.from&&sv.unl<=x.from)return`<button class="shp zam" disabled><img src="${shipSrc(i)}" alt=""><b>${x.n}</b><small>${x.t}</small><span class="cash">${TX('Od poziomu {0}',x.from+1)}</span></button>`;const o=sv.own.includes(i),on=sv.ship===i;return`<button class="shp ${on?'on':''}" data-s="${i}" ${!o&&sv.cry<x.c?'disabled':''}><img src="${shipSrc(i)}" alt=""><b>${x.n}</b><small>${x.t}</small><span class="cash">${on?TX('Wybrany'):o?TX('Wybierz'):GEM+x.c}</span></button>`}).join('')+'</div>'+(sv.paint.skin?`<p style="text-align:center;color:var(--mut);font-size:15px">${TX('Skórka {0} jest założona. Statek zmienia osiągi, a wygląd zostaje.',PAINT.skin[sv.paint.skin].n)}</p>`:'');
  if(hT==='wng')h=WING.map(q=>{const l=sv.wing[q.k],full=l>=q.c.length,lock=q.k!=='n'&&!sv.wing.n;return upRow(q.k==='t'?UPS[3].i:q.k==='d'?UPS[0].i:q.k==='r'?UPS[1].i:'img/skrzyd'+wSt()+'.webp',q.n,lock?TX('Najpierw kup Skrzydłowego'):Array.isArray(q.d)?q.d[l]:q.k==='d'&&l<8?TX('{0}. Nowy wygląd od stopnia {1}',q.d,l<4?4:8):q.d,pips(l,q.c.length),buyB(`data-w="${q.k}"`,q.n,q.c[l],full?TX('Max'):lock?'...':''))}).join('');
- if(hT==='col'){const T=PT();h=[['skin',TX('Legendarne skórki')],['hull',TX('Kadłub')],['shot',TX('Pociski')],['fire',TX('Płomienie')]].map(([k,n])=>{const i=T[k],q=PAINT[k][i],own=sv.pOwn[k].includes(i);
-  return`<div class="pnt"><h3>${n}</h3>${k==='skin'?`<p style="font-size:14px;color:var(--mut);margin:-6px 0 10px">${TX('Pasują do każdego statku i zmieniają tylko wygląd.')}</p>`:''}<div class="sws">`+PAINT[k].map((q,j)=>[q,j]).sort((a,b)=>k==='skin'?a[0].c-b[0].c:0).map(([q,j])=>{const o=sv.pOwn[k].includes(j);return`<button class="sw ${j===sv.paint[k]?'on':''} ${j===i&&!o?'tr':''}" data-c="${k}.${j}">${q.im?`<i class="sk"><img src="img/${q.im}.webp" alt=""></i>`:`<i class="${q.rb?'rb':''} ${k==='skin'?'sk':''}" style="${q.w?'background:'+q.w:''}"></i>`}${q.n}${o?'':`<span class="cash">${ZLO}${q.c}</span>`}</button>`}).join('')+`</div>${own?'':`<button class="buy ${sv.zl<q.c?'zlM':''}" style="width:100%;margin-top:12px" data-b="${k}" ${zlJob?'disabled':''}>${sv.zl<q.c?TX('Brakuje {0}',q.c-sv.zl)+' '+ZLO+' '+TX('Doładuj'):TX('Kup: {0}',q.n)+' '+ZLO+q.c}</button>${okolo(q.c)}`}</div>`}).join('')}
+ if(hT==='col'){const T=PT();h=[['skin',TX('Legendarne skórki')],['dron',TX('Skórki skrzydłowego')],['hull',TX('Kadłub')],['shot',TX('Pociski')],['fire',TX('Płomienie')]].map(([k,n])=>{const i=T[k],q=PAINT[k][i],own=sv.pOwn[k].includes(i);
+  return`<div class="pnt"><h3>${n}</h3>${k==='skin'?`<p style="font-size:14px;color:var(--mut);margin:-6px 0 10px">${TX('Pasują do każdego statku i zmieniają tylko wygląd.')}</p>`:k==='dron'&&!sv.wing.n?`<p style="font-size:14px;color:var(--mut);margin:-6px 0 10px">${TX('Skrzydłowego kupisz w zakładce obok. Skórkę możesz wybrać już teraz.')}</p>`:''}<div class="sws">`+PAINT[k].map((q,j)=>[q,j]).sort((a,b)=>k==='skin'||k==='dron'?a[0].c-b[0].c:0).map(([q,j])=>{const o=sv.pOwn[k].includes(j);return`<button class="sw ${j===sv.paint[k]?'on':''} ${j===i&&!o?'tr':''}" data-c="${k}.${j}">${q.im?`<i class="sk"><img src="img/${q.im}.webp" alt=""></i>`:`<i class="${q.rb?'rb':''} ${k==='skin'||k==='dron'?'sk':''}" style="${q.w?'background:'+q.w:''}"></i>`}${q.n}${o?'':`<span class="cash">${ZLO}${q.c}</span>`}</button>`}).join('')+`</div>${own?'':`<button class="buy ${sv.zl<q.c?'zlM':''}" style="width:100%;margin-top:12px" data-b="${k}" ${zlJob?'disabled':''}>${sv.zl<q.c?TX('Brakuje {0}',q.c-sv.zl)+' '+ZLO+' '+TX('Doładuj'):TX('Kup: {0}',q.n)+' '+ZLO+q.c}</button>${okolo(q.c)}`}</div>`}).join('')}
  $('upL').innerHTML=h;$('hFly').textContent=CO?TX('Wróć do poczekalni'):TX('Leć! Poziom {0}',cur());if(typeof t==='string')$('hBox').scrollTop=0;show('hangar');
 }
 function preview(){ /* podgląd malowania */
  if(hT!=='col'||$('hangar').classList.contains('hide'))return;const o=g,c=$('pv');g=c.getContext('2d');g.setTransform(2,0,0,2,0,0);g.fillStyle='#1a0a20';g.fillRect(0,0,320,170);
  for(let i=0;i<26;i++){g.fillStyle='#fff4e255';g.fillRect((i*73)%320,(i*47+clock*60)%170,1.500,4)}
  for(let i=0;i<4;i++){const y=74-((clock*150+i*28)%112);for(const x of[-15,0,15])spr(shotN({c:i+(clock*150/112|0)}),160+x,y,0,.8)}
- for(let i=0;i<sv.wing.n;i++)spr('skrzyd',160+(i?-1:1)*(SP.gracz.w/2+28),112+Math.sin(clock*3+i)*3);ship(160,104,1,clock,0);g=o;
+ for(let i=0;i<(PT().dron?2:sv.wing.n);i++)spr('skrzyd',160+(i?-1:1)*(SP.gracz.w/2+28),112+Math.sin(clock*3+i)*3);ship(160,104,1,clock,0);g=o;
 }
 function shop(d){ /* mistrzostwo, skrzydłowy, malowanie */
  const pay=c=>sv.cry>=c&&(sv.cry-=c,snd('pow'),true);
