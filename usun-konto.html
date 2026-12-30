@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Star Patrol: Boss Rush: usuń konto / delete account</title>
+<style>:root{color-scheme:dark}body{margin:0;background:#2b0b2e;color:#fff4e2;font:17px/1.6 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:28px 20px 60px}h1{font-size:27px;line-height:1.2}h2{font-size:20px;margin-top:34px}a{color:#7fe3cf}label{display:block;font-weight:700;margin:22px 0 6px}input{width:100%;box-sizing:border-box;font:700 20px ui-monospace,monospace;letter-spacing:.06em;padding:13px;border-radius:12px;border:2px solid #a77bb0;background:#1d0720;color:#fff4e2;text-transform:uppercase}button{margin-top:14px;width:100%;min-height:52px;border:0;border-radius:14px;background:#e8483f;color:#fff;font:700 18px system-ui,sans-serif;cursor:pointer}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #7fe3cf;outline-offset:2px}#w{min-height:1.6em;font-weight:700}</style></head>
+<body><main>
+<h1>Star Patrol: Boss Rush<br>Usuń konto / Delete account</h1>
+<label for="k">Tajny kod postępów (16 znaków) / Secret progress code (16 characters)</label>
+<input id="k" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX">
+<button id="b">Usuń konto / Delete account</button>
+<p id="w" role="status"></p>
+<h2>Po polsku</h2>
+<p>Kod znajdziesz w grze: Ustawienia, Kopia i przenoszenie. W tym samym miejscu możesz usunąć konto bez wchodzenia na tę stronę.</p>
+<p>Od razu i na zawsze usuwamy: pseudonim, kod gracza, wynik w rankingu, kopię postępów, listę znajomych, złote diamenty i kupione elementy wyglądu. Zostaje tylko zapis zamówienia z Google Play bez powiązania z graczem, potrzebny do rozliczeń i zwrotów.</p>
+<p>Nie masz już kodu? Napisz na adres e-mail wydawcy podany na stronie gry w Google Play i podaj pseudonim oraz rekord. Usuniemy konto ręcznie.</p>
+<h2>In English</h2>
+<p>You'll find the code in the game: Settings, Backup and transfer. You can also delete your account there without using this page.</p>
+<p>We immediately and permanently delete your nickname, player code, ranking score, progress backup, friends list, gold diamonds and purchased looks. Only the Google Play order record remains, no longer linked to a player, for accounting and refunds.</p>
+<p>Don't have the code any more? Write to the publisher's email address shown on the game's Google Play page with your nickname and best score. We'll delete the account manually.</p>
+<p><a href="prywatnosc.html">Polityka prywatności</a> · <a href="privacy.html">Privacy policy</a></p>
+</main><script>
+const k=document.getElementById('k'),b=document.getElementById('b'),w=document.getElementById('w');let pewne='';
+b.onclick=async()=>{const c=k.value.toUpperCase().replace(/[^A-Z2-9]/g,'');
+ if(!/^[A-Z2-9]{16}$/.test(c)){pewne='';w.textContent='Kod ma 16 znaków. / The code has 16 characters.';return}
+ if(pewne!==c){pewne=c;b.textContent='Na pewno? Kliknij jeszcze raz / Sure? Click again';w.textContent='Tego nie da się cofnąć. / This cannot be undone.';return}
+ b.disabled=true;w.textContent='...';
+ try{const r=await fetch('https://ussnqbkskxqwvjzrbjsx.supabase.co/rest/v1/rpc/sp_usun',{method:'POST',headers:{apikey:'sb_publishable_OF_9Atqzj4_lqy-rtY044A_1WJfMwnJ','Content-Type':'application/json'},body:JSON.stringify({p_kod:c})});if(!r.ok)throw 0;
+  w.textContent=await r.json()?'Konto usunięte. / Account deleted.':'Nie ma konta o takim kodzie. / No account has this code.'}
+ catch(e){w.textContent='Brak połączenia. Spróbuj ponownie. / No connection. Try again.'}
+ pewne='';b.disabled=false;b.textContent='Usuń konto / Delete account'};
+</script></body></html>
