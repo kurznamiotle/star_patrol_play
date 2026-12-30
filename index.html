@@ -274,7 +274,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=12; /* taki sam numer w wersja.json */
+const VER=13; /* taki sam numer w wersja.json */
 const SIEC=7; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -295,7 +295,7 @@ if(LANG!=='pl'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_
    Wrogowie i bossowie patrzą W DÓŁ, statek gracza W GÓRĘ. Brak wpisu = rysunek z kodu.
    Nazwy: gracz spodek osa kanonier skala odlamek mina krazownik boss1 boss2 boss3 boss4 */
 const IMAGES={};
-for(const n of ['gracz','gracz1','gracz2','gracz3','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','skrzyd3','skorka1','skorka2','skorka3','skorka4'])IMAGES[n]='img/'+n+'.webp';
+for(const n of ['gracz','gracz1','gracz2','gracz3','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','skrzyd3','skorka1','skorka2','skorka3','skorka4','skorka5','skorka6','skorka7','skorka8','skorka9','skorka10'])IMAGES[n]='img/'+n+'.webp';
 
 /* ===== PILOCI ===== imię wpisuje gracz; w zapisie i rankingu małymi literami, '+' jest zajęty na nazwy załóg */
 const NMAX=10,cleanN=t=>String(t==null?'':t).normalize('NFC').replace(/[^\p{L}\p{N} -]/gu,'').replace(/^[ -]+/,'').replace(/ {2,}/g,' ').slice(0,NMAX),pilK=t=>cleanN(t).trim().toLowerCase();
@@ -330,7 +330,7 @@ mirS([[TX('Różowa Zorza'),2],[TX('Zielona Sieć'),2],[TX('Morze Trucizny'),1],
 /* Zaginione światy: kto zbudował te wszystkie lustra, i jego ostatnie odbicie */
 SEK.push({n:TX('Lodowe Pustkowie'),c:['#081226','#1c3a5c','#9cc8e8'],pl:['#e8f6ff','#5a86a8'],ring:1},{n:TX('Zwariowany Cyrk'),c:['#160822','#4a1c58','#c04890'],pl:['#ffc0e0','#7a2a80']},{n:TX('Trujące Bagna'),c:['#0a140a','#2e4a20','#94b848'],pl:['#d8e890','#4a6a28']},{n:TX('Krwawa Noc'),c:['#12060a','#4a1220','#a83048'],pl:['#e8e0e8','#6a4a58']},
  {n:TX('Morze Widm'),c:['#041418','#12444a','#4ab8b0'],pl:['#c0fff0','#246a6a'],ring:1},{n:TX('Zarodnikowa Mgławica'),c:['#181008','#543818','#d09040'],pl:['#ffd898','#8a5420']},{n:TX('Płatki Wojny'),c:['#120a0c','#40181e','#d8607a'],pl:['#ffd0d8','#8a2a3a']},{n:TX('Pęknięte Lustro'),c:['#0e0a18','#342a50','#a8a0d0'],pl:['#e8e4ff','#5a5080'],np:1});
-mirS([[TX('Płonące Pustkowie'),2],[TX('Turkusowy Cyrk'),1],[TX('Czerwone Bagna'),1],[TX('Błękitna Noc'),1],[TX('Purpurowe Morze'),2],[TX('Fioletowa Mgławica'),1],[TX('Szafirowe Płatki'),1],[TX('Druga Strona'),2]],32);
+mirS([[TX('Płonące Pustkowie'),2],[TX('Turkusowy Cyrk'),1],[TX('Rdzawe Bagna'),1],[TX('Błękitna Noc'),1],[TX('Purpurowe Morze'),2],[TX('Fioletowa Mgławica'),1],[TX('Szafirowe Płatki'),1],[TX('Druga Strona'),2]],32);
 const plotno=(w,h)=>window.OffscreenCanvas?new OffscreenCanvas(w,h):Object.assign(document.createElement('canvas'),{width:w,height:h}),utrwal=c=>c.transferToImageBitmap?c.transferToImageBitmap():c;
 function recolor(im,m){
  try{const c=plotno(im.width,im.height),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);
@@ -389,7 +389,8 @@ const WING=[{k:'n',n:TX('Skrzydłowy'),d:[TX('Mały dron, który leci obok i str
  {k:'r',n:TX('Refleks'),d:TX('Drony strzelają częściej'),c:[400,650,900,1250,1600,2000,2500,3000]},
  {k:'t',n:TX('Obrońca'),d:TX('Drony zestrzeliwują pociski lecące w Ciebie'),c:[800,1300,2000,2900,4000]}];
 /* MALOWANIE: hull h barwa, s nasycenie, v jasność; shot i fire to kolory */
-const PAINT={skin:[{n:TX('Bez skórki'),c:0,w:'#ffffff14'},{n:TX('Rekin'),c:150,im:'skorka1'},{n:TX('Husaria'),c:200,im:'skorka2'},{n:TX('Smok'),c:250,im:'skorka3'},{n:TX('Galaktyka'),c:300,im:'skorka4'}],
+const PAINT={skin:[{n:TX('Bez skórki'),c:0,w:'#ffffff14'},{n:TX('Rekin'),c:150,im:'skorka1'},{n:TX('Husaria'),c:200,im:'skorka2'},{n:TX('Smok'),c:250,im:'skorka3'},{n:TX('Galaktyka'),c:300,im:'skorka4'},
+ {n:TX('Tygrys'),c:200,im:'skorka5',st:5},{n:TX('Lodowiec'),c:200,im:'skorka6',st:6},{n:TX('Magma'),c:250,im:'skorka7'},{n:TX('Kościotrup'),c:250,im:'skorka8'},{n:TX('Neon'),c:300,im:'skorka9',st:7},{n:TX('Jednorożec'),c:300,im:'skorka10',st:8}],
  hull:[{n:TX('Fabryczny'),c:0,w:'#d8c9a8'},{n:TX('Szmaragd'),c:30,h:150,s:1,v:.95,w:'#16b867'},{n:TX('Lazur'),c:30,h:205,s:1,v:1.050,w:'#1e95e8'},{n:TX('Pomarańcz'),c:30,h:26,s:1.050,v:1.080,w:'#f58220'},{n:TX('Fiolet'),c:30,h:276,s:.85,v:1,w:'#8d3fe0'},{n:TX('Róż'),c:40,h:328,s:.75,v:1.100,w:'#f0509f'},{n:TX('Śnieżny'),c:40,h:210,s:.08,v:1.250,w:'#f2f6fb'},{n:TX('Czarny'),c:50,h:260,s:.35,v:.36,w:'#2c2638'},{n:TX('Złoty'),c:80,h:44,s:.95,v:1.200,w:'#ffc62e'}],
  shot:[{n:TX('Według dział'),c:0,w:'#fff0d2'},{n:TX('Błękit'),c:30,a:'#e6f6ff',b:'#2f9bff',w:'#2f9bff'},{n:TX('Szmaragd'),c:30,a:'#e2ffe9',b:'#2bd46a',w:'#2bd46a'},{n:TX('Fiolet'),c:30,a:'#f1e2ff',b:'#9a4dff',w:'#9a4dff'},{n:TX('Złoto'),c:40,a:'#fff7c2',b:'#ffb200',w:'#ffb200'},{n:TX('Biel'),c:40,a:'#ffffff',b:'#c9d6ea',w:'#ffffff'},{n:TX('Tęcza'),c:100,rb:1}],
  fire:[{n:TX('Klasyczne'),c:0,w:'#ff9a4d'},{n:TX('Niebieskie'),c:20,w:'#3aa0ff'},{n:TX('Zielone'),c:20,w:'#3fe07a'},{n:TX('Fioletowe'),c:30,w:'#a45cff'},{n:TX('Różowe'),c:30,w:'#ff5cae'},{n:TX('Białe'),c:30,w:'#e8f2ff'},{n:TX('Tęcza'),c:80,rb:1}]};
@@ -635,7 +636,7 @@ const OUT='#2a1030',SP={};
 const PIC={},BIG={osa:60,kanonier:64,mina:60,krazownik:88,meduza:62,zolw:78,duch:64,ul:108,dron:32,snajper:84,dwojak:58,polowka:44,medyk:62,tarcznik:76,torpeda:82,jez:64,boss1:185,boss2:190,boss3:186,boss4:222,boss5:206,boss6:202,boss7:182,boss8:216,boss9:222,boss10:214,boss11:200,boss12:206,boss13:196,boss14:216,boss15:216,boss16:232,boss17:205,boss18:228,boss19:205,boss20:212,boss21:224,boss22:226,boss23:214,boss24:236,krysztal:29,p_hp:42,p_star:42,p_bomb:42,rakieta:34}; /* wysokość obrazków w grze */
 /* rozpakowuje obrazek od razu, w rozmiarze ekranu; inaczej telefon robi to w locie i gra na chwilę przycina */
 async function gotowy(im,h){try{const H1=h?Math.min(im.height,Math.ceil(h*Math.max(K,1.5)*1.1)):im.height;return await createImageBitmap(im,h&&H1<im.height?{resizeHeight:H1,resizeWidth:Math.round(im.width*H1/im.height),resizeQuality:'high'}:{})}catch(e){return im}}
-function loadPics(only){return Promise.all(Object.keys(IMAGES).filter(n=>!only||n.startsWith(only)).map(n=>new Promise(ok=>{const im=new Image();im.onload=()=>gotowy(im,BIG[n]).then(q=>{PIC[n]=q;ok()});im.onerror=ok;im.src=src(n);setTimeout(ok,5000)})))}
+function loadPics(only){return Promise.all(Object.keys(IMAGES).filter(n=>!only||n.startsWith(only)).map(n=>new Promise(ok=>{const im=new Image();im.onload=()=>gotowy(im,BIG[n]).then(q=>{if(q!==im)q.id=n;PIC[n]=q;ok()});im.onerror=ok;im.src=src(n);setTimeout(ok,5000)})))}
 function mk(name,w,h,fn){
  const im=PIC[name];if(im){SP[name]={c:im,w:(BIG[name]||h)*im.width/im.height,h:BIG[name]||h};return}
  const s=3,c=document.createElement('canvas');c.width=w*s;c.height=h*s;
@@ -652,7 +653,7 @@ function eye(x,cx,cy,r,col){el(x,cx,cy,r,r,rg(x,'#fff',col,cx,cy,r));el(x,cx,cy+
 const ACC=[[335,15],[196,262],[255,320],[160,205]],painted={};
 const paintShip=(i,pil=sv.pil)=>named(paintIm(PIC['gracz'+(i||'')],ACC[i]||ACC[0]),i||0,pil);
 /* styl napisu: kolor, obwódka, środek w pionie, wielkość, najdłuższy napis; kolejno Kometa, Strzała, Taran, Widmo, skórki */
-const NST=[['#2a1030','',.775,38],['#1a225a','',.722,32,150],['#ffe28c','#2a1030',.764,36],['#e6ffe0','#123018',.775,36],['#fff0c8','#2a1030',.765,37]];
+const NST=[['#2a1030','',.775,38],['#1a225a','',.722,32,150],['#ffe28c','#2a1030',.764,36],['#e6ffe0','#123018',.775,36],['#fff0c8','#2a1030',.765,37],['#2a1030','',.775,37],['#16305c','',.775,37],['#5ff2ff','#14101e',.77,36],['#7a4a12','',.785,35]]; /* dalej: Tygrys, Lodowiec, Neon, Jednorożec */
 function putName(x,w,h,st,pil){ /* pionowo pod kabiną, długie imię samo się zmniejsza */
  const t=nameOf(pil).toUpperCase(),q=h/560;x.save();x.translate(w/2,h*st[2]);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
  let z=st[3]*q;x.font=z+'px "Titan One",sans-serif';z*=Math.min(1,(st[4]||176)*q/x.measureText(t).width);x.font=z+'px "Titan One",sans-serif';if(st[1]){x.lineWidth=z*.24;x.strokeStyle=st[1];x.strokeText(t,0,z*.05)}x.fillStyle=st[0];x.fillText(t,0,z*.05);x.restore()}
@@ -669,7 +670,7 @@ const fontOk=Promise.all(['A','Ł'].map(t=>document.fonts?document.fonts.load('4
 fontOk.then(()=>{for(const k of nmL)delete painted[k];nmL=[];if(SP.gracz&&!G)drawPlayer(sv.up.gun)});
 function paintIm(im,acc){
  const q=PAINT.hull[PT().hull];if(!im||!q||q.h===undefined)return im;
- const k=im.src+PT().hull;if(painted[k])return painted[k];
+ const k=(im.src||im.id)+PT().hull;if(painted[k])return painted[k];
  try{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,c.width,c.height),d=D.data,[lo,hi]=acc;
   for(let j=0;j<d.length;j+=4){if(!d[j+3])continue;const R1=d[j],G1=d[j+1],B1=d[j+2],M=Math.max(R1,G1,B1),m=Math.min(R1,G1,B1),C=M-m;if(M<72||C<M*.3)continue;
    let h=M===R1?(G1-B1)/C:M===G1?2+(B1-R1)/C:4+(R1-G1)/C;h=(h*60+360)%360;if(lo>hi?h<lo&&h>hi:h<lo||h>hi)continue;
@@ -677,7 +678,7 @@ function paintIm(im,acc){
   x.putImageData(D,0,0);c.id=k;return painted[k]=c}catch(e){return im}
 }
 /* legendarna skórka: gotowy wygląd plus imię pilota na kadłubie */
-function skinImg(pil=sv.pil){const q=PAINT.skin[PT().skin];return q&&q.im&&PIC[q.im]?named(PIC[q.im],4,pil):null}
+function skinImg(pil=sv.pil){const q=PAINT.skin[PT().skin];return q&&q.im&&PIC[q.im]?named(PIC[q.im],q.st||4,pil):null}
 const shipSrc=i=>{const o=paintShip(i);return o&&o.toDataURL?(o.url=o.url||o.toDataURL()):src('gracz'+(i||''))};
 /* dron zmienia wygląd od 4. i od 8. stopnia siły; granat maluje się razem z kadłubem */
 const wSt=()=>sv.wing.d>=8?3:sv.wing.d>=4?2:1;
