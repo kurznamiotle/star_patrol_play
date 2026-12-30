@@ -274,7 +274,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=15; /* taki sam numer w wersja.json */
+const VER=16; /* taki sam numer w wersja.json */
 const SIEC=7; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -295,7 +295,7 @@ if(LANG!=='pl'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_
    Wrogowie i bossowie patrzą W DÓŁ, statek gracza W GÓRĘ. Brak wpisu = rysunek z kodu.
    Nazwy: gracz spodek osa kanonier skala odlamek mina krazownik boss1 boss2 boss3 boss4 */
 const IMAGES={};
-for(const n of ['gracz','gracz1','gracz2','gracz3','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','skrzyd3','skorka1','skorka2','skorka3','skorka4','skorka5','skorka6','skorka7','skorka8','skorka9','skorka10'])IMAGES[n]='img/'+n+'.webp';
+for(const n of ['gracz','gracz1','gracz2','gracz3','gracz4','gracz5','gracz6','gracz7','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','skrzyd3','skorka1','skorka2','skorka3','skorka4','skorka5','skorka6','skorka7','skorka8','skorka9','skorka10'])IMAGES[n]='img/'+n+'.webp';
 
 /* ===== PILOCI ===== imię wpisuje gracz; w zapisie i rankingu małymi literami, '+' jest zajęty na nazwy załóg */
 const NMAX=10,cleanN=t=>String(t==null?'':t).normalize('NFC').replace(/[^\p{L}\p{N} -]/gu,'').replace(/^[ -]+/,'').replace(/ {2,}/g,' ').slice(0,NMAX),pilK=t=>cleanN(t).trim().toLowerCase();
@@ -375,8 +375,12 @@ const mx=u=>sv.unl>HALF?u.m2:u.m; /* po drugiej stronie lustra więcej stopni */
 const SHIPS=[{n:TX('Kometa'),t:TX('Do wszystkiego'),c:0,d:1,r:1,hp:0,g:1.250,hit:16},
  {n:TX('Strzała'),t:TX('Zwinna, strzela szybciej, 1 pancerz mniej'),c:500,d:1,r:1.350,hp:-1,g:1.550,hit:12,e:8.500},
  {n:TX('Taran'),t:TX('2 pancerze więcej, mocniejszy strzał, wolniejszy'),c:800,d:1.450,r:.9,hp:2,g:1.050,hit:18,e:11.900},
- {n:TX('Widmo'),t:TX('Lustrzana Kometa: szybka i mocna'),c:6000,d:1.300,r:1.200,hp:1,g:1.350,hit:13,from:HALF}];
-const SH=()=>SHIPS[sv.ship]||SHIPS[0];
+ {n:TX('Widmo'),t:TX('Lustrzana Kometa: szybka i mocna'),c:6000,d:1.300,r:1.200,hp:1,g:1.350,hit:13,from:HALF},
+ {n:TX('Poszukiwacz'),t:TX('Zbiera 25% więcej kryształów, słabszy strzał'),c:1500,d:.9,r:1,hp:0,g:1.300,hit:15,e:6.100,kr:1.250,st:9},
+ {n:TX('Bastion'),t:TX('4 pancerze więcej, bardzo wolny'),c:2500,d:1.100,r:.95,hp:4,g:.9,hit:19,e:9.900,st:10},
+ {n:TX('Grom'),t:TX('Rakiety dwa razy częściej, 1 pancerz mniej'),c:4000,d:1,r:1.050,hp:-1,g:1.350,hit:14,e:6.700,mr:2,st:11},
+ {n:TX('Nova'),t:TX('Najmocniejsza: strzał, szybkość i 2 pancerze więcej'),c:15000,d:1.500,r:1.300,hp:2,g:1.400,hit:13,e:6.400,from:240,st:12}]; /* kr kryształy, mr częstość rakiet, st styl napisu */
+const SH=()=>SHIPS[sv.ship]||SHIPS[0],stN=i=>(SHIPS[i]||{}).st||i||0,krM=()=>(1+sv.mas.mag*.05)*(SH().kr||1);
 const COST=[45,95,170,270,400,550,720,920,1150,1400,1700,2000,2400,2800,3300];
 
 /* MISTRZOSTWO: stopnie po Max. b opis, m granica (0 = bez końca) */
@@ -428,7 +432,7 @@ const sumS=(a,b)=>{let s=0;for(let i=a;i<=b;i++)s+=sv.stars[i]||0;return s},best
 const BAD=[[TX('Pierwsza krew'),TX('100 zestrzelonych'),'spodek',()=>sv.st.kill,100],[TX('As przestworzy'),TX('1000 zestrzelonych'),'osa',()=>sv.st.kill,1000],[TX('Legenda'),TX('5000 zestrzelonych'),'krazownik',()=>sv.st.kill,5000],
  [TX('Pogromca Krabusa'),TX('Pokonaj {0}. bossa',1),'boss1',()=>sv.unl>=10+1?1:0,1],[TX('Łamacz lodu'),TX('Pokonaj {0}. bossa',2),'boss2',()=>sv.unl>=20+1?1:0,1],[TX('Kowal'),TX('Pokonaj {0}. bossa',3),'boss3',()=>sv.unl>=30+1?1:0,1],[TX('Zaćmienie'),TX('Pokonaj {0}. bossa',4),'boss4',()=>sv.unl>=40+1?1:0,1],
  [TX('Bez draśnięcia'),TX('Poziom bez trafienia'),'p_hp',()=>sv.st.nohit,1],[TX('Twardziel'),TX('10 poziomów bez trafienia'),'mina',()=>sv.st.nohit,10],[TX('Gwiazdozbiór'),TX('30 gwiazdek w sektorze'),'p_star',bestSek,30],[TX('Cała galaktyka'),TX('Wszystkie 240 gwiazdek'),'p_star',()=>sumS(1,80),240],
- [TX('Skarbnik'),TX('Zbierz 2000 kryształów'),'krysztal',()=>sv.st.gem,2000],[TX('Maratończyk'),TX('Fala 20 bez końca'),'skala',()=>sv.rec,20],[TX('Mechanik'),TX('Wszystkie ulepszenia'),'rakieta',()=>UPS.reduce((a,u)=>a+(u.k==='bmb'?0:Math.min(u.m,sv.up[u.k])),0),51],[TX('Kolekcjoner'),TX('Wszystkie statki'),'gracz2',()=>sv.own.length,3],
+ [TX('Skarbnik'),TX('Zbierz 2000 kryształów'),'krysztal',()=>sv.st.gem,2000],[TX('Maratończyk'),TX('Fala 20 bez końca'),'skala',()=>sv.rec,20],[TX('Mechanik'),TX('Wszystkie ulepszenia'),'rakieta',()=>UPS.reduce((a,u)=>a+(u.k==='bmb'?0:Math.min(u.m,sv.up[u.k])),0),51],[TX('Kolekcjoner'),TX('Wszystkie statki'),'gracz2',()=>sv.own.length,SHIPS.length],
  [TX('Tydzień służby'),TX('7 misji dnia'),'p_bomb',()=>sv.st.mis,7],[TX('Weteran'),TX('30 misji dnia'),'kanonier',()=>sv.st.mis,30],[TX('Stała warta'),TX('5 misji dzień po dniu'),'gracz',()=>sv.str,5],
  [TX('Detronizacja'),TX('Pokonaj {0}. bossa',5),'boss5',()=>sv.unl>50?1:0,1],[TX('Recykling'),TX('Pokonaj {0}. bossa',6),'boss6',()=>sv.unl>60?1:0,1],[TX('Pogromca smoka'),TX('Pokonaj {0}. bossa',7),'boss7',()=>sv.unl>70?1:0,1],[TX('Zbawca galaktyki'),TX('Pokonaj Imperatora'),'boss8',()=>sv.unl>80?1:0,1],
  [TX('Po drugiej stronie'),TX('Pokonaj Anty-Krabusa'),'boss1',()=>sv.unl>90?1:0,1,1],[TX('Łowca cieni'),TX('Pokonaj Anty-Słońce'),'boss4',()=>sv.unl>120?1:0,1,1],[TX('Władca lustra'),TX('Pokonaj Anty-Imperatora'),'boss8',()=>sv.unl>160?1:0,1,1],[TX('Dwie galaktyki'),TX('Wszystkie 480 gwiazdek'),'p_star',()=>sumS(1,160),480,1],
@@ -650,10 +654,10 @@ function mir(x,fn){fn();x.save();x.scale(-1,1);fn();x.restore()}
 function el(x,cx,cy,rx,ry,f,lw=2.4){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,TAU);x.fillStyle=f;x.fill();if(lw){x.lineWidth=lw;x.strokeStyle=OUT;x.stroke()}}
 function eye(x,cx,cy,r,col){el(x,cx,cy,r,r,rg(x,'#fff',col,cx,cy,r));el(x,cx,cy+r*.15,r*.42,r*.42,OUT,0);el(x,cx-r*.3,cy-r*.32,r*.2,r*.2,'#fff',0)}
 /* barwa, którą malujemy: czerwień Komety, błękit Strzały, fiolet Tarana, turkus Widma */
-const ACC=[[335,15],[196,262],[255,320],[160,205]],painted={};
-const paintShip=(i,pil=sv.pil)=>named(paintIm(PIC['gracz'+(i||'')],ACC[i]||ACC[0]),i||0,pil);
+const ACC=[[335,15],[196,262],[255,320],[160,205],[112,166],[10,38],[38,60],[315,350]],painted={};
+const paintShip=(i,pil=sv.pil)=>named(paintIm(PIC['gracz'+(i||'')],ACC[i]||ACC[0]),stN(i),pil);
 /* styl napisu: kolor, obwódka, środek w pionie, wielkość, najdłuższy napis; kolejno Kometa, Strzała, Taran, Widmo, skórki */
-const NST=[['#2a1030','',.775,38],['#1a225a','',.722,32,150],['#ffe28c','#2a1030',.764,36],['#e6ffe0','#123018',.775,36],['#fff0c8','#2a1030',.765,37],['#2a1030','',.775,37],['#16305c','',.775,37],['#5ff2ff','#14101e',.77,36],['#7a4a12','',.785,35]]; /* dalej: Tygrys, Lodowiec, Neon, Jednorożec */
+const NST=[['#2a1030','',.775,38],['#1a225a','',.722,32,150],['#ffe28c','#2a1030',.764,36],['#e6ffe0','#123018',.775,36],['#fff0c8','#2a1030',.765,37],['#2a1030','',.775,37],['#16305c','',.775,37],['#5ff2ff','#14101e',.77,36],['#7a4a12','',.785,35],['#16305c','',.77,38,150],['#fff0c8','#1a1c2c',.735,40,150],['#ffe28c','#14162c',.725,32,165],['#2a1030','',.76,36,165]]; /* dalej: Tygrys, Lodowiec, Neon, Jednorożec, statki od Poszukiwacza do Novej */
 function putName(x,w,h,st,pil){ /* pionowo pod kabiną, długie imię samo się zmniejsza */
  const t=nameOf(pil).toUpperCase(),q=h/560;x.save();x.translate(w/2,h*st[2]);x.rotate(-Math.PI/2);x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
  let z=st[3]*q;x.font=z+'px "Titan One",sans-serif';z*=Math.min(1,(st[4]||176)*q/x.measureText(t).width);x.font=z+'px "Titan One",sans-serif';if(st[1]){x.lineWidth=z*.24;x.strokeStyle=st[1];x.strokeText(t,0,z*.05)}x.fillStyle=st[0];x.fillText(t,0,z*.05);x.restore()}
@@ -664,7 +668,7 @@ let nmL=[];function named(im,st,pil){
  const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);putName(x,im.width,im.height,NST[st],pil);zlote(x,im.width,im.height,zg);
  nmL.push(k);if(nmL.length>14)delete painted[nmL.shift()];return painted[k]=c}
 function nmSrc(ship,pil){ /* mały obrazek statku z imieniem na listy */
- const im=PIC['gracz'+(ship||'')];if(!im)return src('gracz'+(ship||''));const c=document.createElement('canvas');c.height=180;c.width=180*im.width/im.height;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);putName(x,c.width,c.height,NST[ship||0],pil);return c.toDataURL()}
+ const im=PIC['gracz'+(ship||'')];if(!im)return src('gracz'+(ship||''));const c=document.createElement('canvas');c.height=180;c.width=180*im.width/im.height;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);putName(x,c.width,c.height,NST[stN(ship)],pil);return c.toDataURL()}
 /* litery na kadłub: po dociągnięciu czcionki maluje jeszcze raz */
 const fontOk=Promise.all(['A','Ł'].map(t=>document.fonts?document.fonts.load('40px "Titan One"',t):0)).catch(()=>{});
 fontOk.then(()=>{for(const k of nmL)delete painted[k];nmL=[];if(SP.gracz&&!G)drawPlayer(sv.up.gun)});
@@ -891,7 +895,7 @@ function guns(p,L,S,dt){
   if(S.fire<=0){const s=S.star>0;S.fire=1/(sh.r*(5+Math.min(u.rate,5)*.9+Math.max(0,u.rate-5)*.5)*(s?1.500:1)*(1+L.mas.rate*.02));
    const l=u.gun+(s?1:0),d=[1,1,1.400,1.300,1.700,1.500,1.900,2.400,2.200,2.800,3.500][Math.min(l,10)]*1.200**Math.max(0,l-10)*sh.d*(1+L.mas.gun*.03),B=l<1?[0]:l<3?[-9,9]:l<5?[-19,0,19]:l<8?[-30,-15,0,15,30]:[-39,-26,-13,0,13,26,39];
    for(const o of B)G.b.push({x:p.x+o,y:p.y-32+Math.abs(o)*.7,vx:o*(B.length>3?1.700:B.length>2?1.200:0),d,c:S.sc++,o:me?0:p})}
-  if(u.mis){S.mT-=dt;if(S.mT<=0&&G.en.length){S.mT=2.700*.87**Math.min(u.mis,10);for(const s of u.mis>2?[-1,1]:[1])G.mi.push({o:me?0:p,x:p.x+s*22,y:p.y,a:-Math.PI/2+s*.7,t:0,d:(3+Math.min(u.mis,10)*1.500+clamp(u.mis-5,0,5)*4)*1.200**Math.max(0,u.mis-10)*(1+L.mas.mis*.04)})}}
+  const um=u.mis||(sh.mr?1:0);if(um){S.mT-=dt;if(S.mT<=0&&G.en.length){S.mT=2.700*.87**Math.min(um,10)/(sh.mr||1);for(const s of um>2?[-1,1]:[1])G.mi.push({o:me?0:p,x:p.x+s*22,y:p.y,a:-Math.PI/2+s*.7,t:0,d:(3+Math.min(um,10)*1.500+clamp(um-5,0,5)*4)*1.200**Math.max(0,um-10)*(1+L.mas.mis*.04)})}}
   if(me&&u.shd&&G.shd<Math.ceil(u.shd/2)){G.shT+=dt*(!G.endless&&gn()>DAL?.5:1);if(G.shT>Math.max(3.500,12-u.shd*.9)*(1-L.mas.shd*.02)){G.shT=0;G.shd++;snd('pow')}}
 }
 function wgMove(p,wg,hw,dt){for(const w of wg){const tx=p.x+w.s*(hw+15),ty=p.y+16;w.x+=(tx-w.x)*Math.min(1,dt*9);w.y+=(ty-w.y)*Math.min(1,dt*9)}}
@@ -1436,7 +1440,7 @@ function crewHud(){CO.q.forEach((q,i)=>{const y=106+i*20,c=PCOL[q.n&3];g.fillSty
 /* --- koniec --- */
 function coEnd2(w){
  if(!G||mode==='end')return;const[key,rec]=coRec(w);
- const tot=Math.round(G.cry*(1+sv.mas.mag*.05))+w*3;sv.cry+=tot;save();mode='end';badges();
+ const tot=Math.round(G.cry*krM())+w*3;sv.cry+=tot;save();mode='end';badges();
  $('eT').textContent=TX('Fala {0}',w);$('eS').innerHTML='';$('eG').classList.remove('hide');$('eRk').classList.add('hide');
  $('eG').innerHTML=[[TX('Załoga'),CO.crew.map(m=>nameOf(m.pil)).join(', ')],...(CO.mm?[]:[[TX('Rekord tej załogi'),TX('Fala {0}',Math.max(w,sv.co[key]||0))]])].map(a=>`<div><span>${a[0]}</span><span style="flex:initial;text-align:right">${a[1]}</span></div>`).join('');
  $('eC').textContent='+'+tot;$('eH').textContent=w>rec&&rec?TX('Nowy rekord załogi!'):'';endBtn();const mm=CO.mm;if(mm){const l=CO.crew.filter(m=>m.id!==CID&&m.tag&&!(SP1&&SP1.zn.some(z=>z.tag===m.tag)));$('eG').insertAdjacentHTML('beforeend',l.map(m=>`<div><span>${nameOf(m.pil)}</span><button class="dodZ" data-za="${m.tag}">${TX('Dodaj do znajomych')}</button></div>`).join(''));coLeave(1);mmBtn()}show('end');
@@ -1491,7 +1495,7 @@ function hangar(t){
  if(hT==='up')h=UPS.map(u=>{const l=sv.up[u.k],m=l>=mx(u);
   if(!m)return upRow(u.i,u.n,Array.isArray(u.d)?TX('Następne: {0}',u.d[l+1][0].toLowerCase()+u.d[l+1].slice(1)):u.d,pips(l,mx(u)),buyB(`data-u="${u.k}"`,u.n,COST[l]));
   const q=sv.mas[u.k],M=MAS[u.k],ok=masOk(u.k);return upRow(u.i,u.n,q?ok?TX('{0}, następnie {1}',M.b(q),M.b(q+1).match(/\+?\d+%/)[0]):M.b(q):TX('Następne: {0}',M.b(1)[0].toLowerCase()+M.b(1).slice(1)),`<div class="lvn">${TX('Mistrzostwo {0}',q)}${M.m?' / '+M.m:''}</div>`,buyB(`data-m="${u.k}"`,TX('mistrzostwo {0}',u.n),masC(u.k),ok?'':TX('Max')),'mas')}).join('');
- if(hT==='shp')h=`<div class="ships" style="grid-template-columns:1fr 1fr">`+SHIPS.map((x,i)=>{if(x.from&&sv.unl<=x.from)return`<button class="shp zam" disabled><img src="${shipSrc(i)}" alt=""><b>${x.n}</b><small>${x.t}</small><span class="cash">${TX('Od poziomu {0}',x.from+1)}</span></button>`;const o=sv.own.includes(i),on=sv.ship===i;return`<button class="shp ${on?'on':''}" data-s="${i}" ${!o&&sv.cry<x.c?'disabled':''}><img src="${shipSrc(i)}" alt=""><b>${x.n}</b><small>${x.t}</small><span class="cash">${on?TX('Wybrany'):o?TX('Wybierz'):GEM+x.c}</span></button>`}).join('')+'</div>'+(sv.paint.skin?`<p style="text-align:center;color:var(--mut);font-size:15px">${TX('Skórka {0} jest założona. Statek zmienia osiągi, a wygląd zostaje.',PAINT.skin[sv.paint.skin].n)}</p>`:'');
+ if(hT==='shp')h=`<div class="ships" style="grid-template-columns:1fr 1fr">`+SHIPS.map((x,i)=>[x,i]).sort((a,b)=>a[0].c-b[0].c).map(([x,i])=>{if(x.from&&sv.unl<=x.from)return`<button class="shp zam" disabled><img src="${shipSrc(i)}" alt=""><b>${x.n}</b><small>${x.t}</small><span class="cash">${TX('Od poziomu {0}',x.from+1)}</span></button>`;const o=sv.own.includes(i),on=sv.ship===i;return`<button class="shp ${on?'on':''}" data-s="${i}" ${!o&&sv.cry<x.c?'disabled':''}><img src="${shipSrc(i)}" alt=""><b>${x.n}</b><small>${x.t}</small><span class="cash">${on?TX('Wybrany'):o?TX('Wybierz'):GEM+x.c}</span></button>`}).join('')+'</div>'+(sv.paint.skin?`<p style="text-align:center;color:var(--mut);font-size:15px">${TX('Skórka {0} jest założona. Statek zmienia osiągi, a wygląd zostaje.',PAINT.skin[sv.paint.skin].n)}</p>`:'');
  if(hT==='wng')h=WING.map(q=>{const l=sv.wing[q.k],full=l>=q.c.length,lock=q.k!=='n'&&!sv.wing.n;return upRow(q.k==='t'?UPS[3].i:q.k==='d'?UPS[0].i:q.k==='r'?UPS[1].i:'img/skrzyd'+wSt()+'.webp',q.n,lock?TX('Najpierw kup Skrzydłowego'):Array.isArray(q.d)?q.d[l]:q.k==='d'&&l<8?TX('{0}. Nowy wygląd od stopnia {1}',q.d,l<4?4:8):q.d,pips(l,q.c.length),buyB(`data-w="${q.k}"`,q.n,q.c[l],full?TX('Max'):lock?'...':''))}).join('');
  if(hT==='col'){const T=PT();h=[['skin',TX('Legendarne skórki')],['hull',TX('Kadłub')],['shot',TX('Pociski')],['fire',TX('Płomienie')]].map(([k,n])=>{const i=T[k],q=PAINT[k][i],own=sv.pOwn[k].includes(i);
   return`<div class="pnt"><h3>${n}</h3>${k==='skin'?`<p style="font-size:14px;color:var(--mut);margin:-6px 0 10px">${TX('Pasują do każdego statku i zmieniają tylko wygląd.')}</p>`:''}<div class="sws">`+PAINT[k].map((q,j)=>[q,j]).sort((a,b)=>k==='skin'?a[0].c-b[0].c:0).map(([q,j])=>{const o=sv.pOwn[k].includes(j);return`<button class="sw ${j===sv.paint[k]?'on':''} ${j===i&&!o?'tr':''}" data-c="${k}.${j}">${q.im?`<i class="sk"><img src="img/${q.im}.webp" alt=""></i>`:`<i class="${q.rb?'rb':''} ${k==='skin'?'sk':''}" style="${q.w?'background:'+q.w:''}"></i>`}${q.n}${o?'':`<span class="cash">${ZLO}${q.c}</span>`}</button>`}).join('')+`</div>${own?'':`<button class="buy ${sv.zl<q.c?'zlM':''}" style="width:100%;margin-top:12px" data-b="${k}" ${zlJob?'disabled':''}>${sv.zl<q.c?TX('Brakuje {0}',q.c-sv.zl)+' '+ZLO+' '+TX('Doładuj'):TX('Kup: {0}',q.n)+' '+ZLO+q.c}</button>${okolo(q.c)}`}</div>`}).join('')}
@@ -1516,7 +1520,7 @@ function finish(win){
  const n=G.n,pct=G.made?Math.min(1,G.kills/G.made):0;let st=0,bonus=0,nowa=false;const gO=G.gal;
  if(G.endless){record(G.w);bonus=G.w*3}
  else if(win){st=1+(G.hits<=1?1:0)+(pct>=.9?1:0);bonus=20+gn()*3*(G.gal?2:1)+st*5;const gs=gStars();gs[n]=Math.max(st,gs[n]||0);nowa=n===LAST&&gUnl(G.gal)===n;if(n===gUnl(G.gal)){if(G.gal)sv.ng.u[G.gal]=n+1;else sv.unl=n+1}ev('level');if(!G.hits)ev('nohit');if(st===3)ev('star3')}
- const tot=Math.round((G.cry*(1+sv.mas.mag*.05)+bonus)*TR.cr);sv.cry+=tot;save();mode='end';badges();
+ const tot=Math.round((G.cry*krM()+bonus)*TR.cr);sv.cry+=tot;save();mode='end';badges();
  $('eT').textContent=G.endless?TX('Koniec lotu'):win?(n===LAST?TX('Cały kosmos ocalony!'):n===DAL?TX('Oba światy ocalone!'):n===240?TX('Pożeracz pokonany!'):n===320?TX('Otchłań zamknięta!'):n===400?TX('Lustro rozbite!'):n===HALF?TX('Galaktyka ocalona!'):TX('Poziom {0} zaliczony!',n)):TX('Prawie się udało');
  $('eS').innerHTML=win?[1,2,3].map(k=>STAR(st>=k)).join(''):'';
  $('eG').innerHTML=(G.endless?[[TX('Fala'),G.w],[TX('Rekord'),sv.rec]]:[[TX('Zestrzelone (cel 90%)'),Math.round(pct*100)+'%'],[TX('Trafienia w pancerz (najwyżej 1)'),G.hits]]).map(a=>`<div><span>${a[0]}</span><span>${a[1]}</span></div>`).join('');
@@ -1530,7 +1534,7 @@ function finish(win){
 function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save();$('pRe').classList.toggle('hide',!!CO);$('pH').textContent=typeof who==='string'?TX('Pauza: {0}',nameOf(who)):TX('Pauza');if(NAT&&NAT.test&&PL.n){$('pPl').classList.remove('hide');$('pPl').textContent=`Test: ${Math.round(PL.n/PL.s)} kl./s, przycięcia ${PL.zle} na ${PL.n}, najdłuższa klatka ${Math.round(PL.max*1000)} ms. Rozkład 120/90/60/wolniej: ${PL.h.join('/')}. Gra liczy śr. ${(PL.js/PL.n).toFixed(1)}, max ${PL.jm.toFixed(0)} ms. Ekran ${cv.width}x${cv.height}`}show('pause');if(CO&&typeof who!=='string')coPause()}
 $('bPause').onclick=()=>pause();$('bBomb').addEventListener('pointerdown',e=>{e.preventDefault();bomb()});
 $('pGo').onclick=()=>{audio();if(CO)return coGo();mode='play';show(null)};$('pRe').onclick=()=>G.tut?tut():start(G.n,G.endless);
-$('pQuit').onclick=()=>{if(CO)return coQuit();if(G.tut)sv.tut=1;sv.cry+=Math.round(G.cry*(1+sv.mas.mag*.05));if(G.endless)record(G.w);save();if(G.endless)syncRank();menu()};
+$('pQuit').onclick=()=>{if(CO)return coQuit();if(G.tut)sv.tut=1;sv.cry+=Math.round(G.cry*krM());if(G.endless)record(G.w);save();if(G.endless)syncRank();menu()};
 $('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('mRodo').onclick=()=>NAT.zgody().catch(()=>{});$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mCo').onclick=()=>coopS();$('mMap').onclick=mapS;$('mBad').onclick=badS;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{if(e.target.closest('#sNag'))return nagroda();const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('mEnd').onclick=()=>start(5,true);$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
 $('mMus').onclick=$('pMus').onclick=()=>{sv.mus=!sv.mus;save();audio();musOn();sndT()};
 $('mSnd').onclick=$('pSnd').onclick=()=>{sv.snd=!sv.snd;save();audio();sndT()};
