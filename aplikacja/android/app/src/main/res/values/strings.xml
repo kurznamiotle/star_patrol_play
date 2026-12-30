@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">Star Patrol</string>
     <string name="title_activity_main">Star Patrol</string>
-    <string name="package_name">pl.kurznamiotle.starpatrol</string>
-    <string name="custom_url_scheme">pl.kurznamiotle.starpatrol</string>
+    <string name="package_name">pl.szyszkastudio.starpatrol</string>
+    <string name="custom_url_scheme">pl.szyszkastudio.starpatrol</string>
 </resources>

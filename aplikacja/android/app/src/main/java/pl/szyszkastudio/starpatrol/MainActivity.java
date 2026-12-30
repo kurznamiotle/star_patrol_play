@@ -1,4 +1,4 @@
-package pl.kurznamiotle.starpatrol;
+package pl.szyszkastudio.starpatrol;
 
 import android.os.Bundle;
 import android.view.WindowManager;
