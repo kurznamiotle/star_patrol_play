@@ -82,7 +82,7 @@ canvas{display:block}
 <div id="mis"></div>
 <button class="big" id="mPlay">Leć!</button>
 <div class="row r3"><button class="sec" id="mMap">Poziomy</button><button class="sec" id="mHan">Hangar</button><button class="sec" id="mKok">Kokpit</button></div>
-<div class="row"><button class="sec" id="mEnd">Bez końca</button><button class="sec" id="mCo">Zagraj razem</button></div>
+<button class="sec" id="mTry">Inne tryby gry</button>
 <button class="sec hide" id="install">Zainstaluj na telefonie</button>
 </footer>
 </div>
@@ -133,17 +133,15 @@ canvas{display:block}
 <button class="big" id="hFly"></button>
 </div>
 
-<div id="badges" class="scr dim hide">
+<div id="tryby" class="scr dim hide">
 <style>
-#badL{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.bd{background:var(--panel);border-radius:18px;padding:12px 8px;text-align:center;display:grid;gap:5px;align-content:start;justify-items:center}
-.bd span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:4px solid #ffffff2b}
-.bd img{width:44px;height:44px;object-fit:contain;filter:grayscale(1) brightness(.55)}
-.bd.on span{background:#8a3a6c;border-color:#ffd45e}.bd.on img{filter:none}.bd.neg.on img{filter:invert(1)}
-.bd b{font:400 14px/1.15 "Titan One",sans-serif}.bd p{font-size:13px;line-height:1.2;color:var(--mut)}.bd .pr{width:80%}
+.tr{position:relative;display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;min-height:132px;padding:12px 16px 12px 10px;border-radius:22px;text-align:left;background:linear-gradient(110deg,var(--c1),var(--c2));box-shadow:0 5px 0 #1c0822;overflow:hidden}
+.tr:active{transform:translateY(3px)}.tr span{position:relative;height:104px;display:block}.tr img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}.tr img.a{inset:0 38px 20px 0;max-height:72px}.tr img.b{inset:26px 4px 0 34px;max-height:72px}
+.tr b{font:400 23px/1.1 "Titan One",Nunito,sans-serif;display:block}.tr p{font-size:15px;line-height:1.3;margin-top:5px;color:#fff4e2d8}.tr em{font-style:normal;display:inline-block;margin-top:8px;font-size:14px;font-weight:800;background:#1c082299;border-radius:9px;padding:3px 10px;color:#ffd45e}
+.tr:disabled{filter:grayscale(.75) brightness(.72);cursor:default}
 </style>
-<div class="top"><button class="bk" data-go="kok" aria-label="Wróć">‹</button><h2>Odznaki</h2><span class="cash" id="badN"></span></div>
-<div class="list" id="badL"></div>
+<div class="top"><button class="bk" data-go="menu" aria-label="Wróć">‹</button><h2 style="font-size:28px">Inne tryby gry</h2></div>
+<div class="list" id="trL"></div>
 </div>
 
 <div id="pilot" class="scr dim hide">
@@ -162,23 +160,28 @@ canvas{display:block}
 <style>
 #kokpit{padding:0;background:#7d262b;overflow:hidden;display:block}#kokpit>*{position:absolute}#kkT{max-width:none}
 #kokpit .top{left:12px;top:12px;z-index:3}#kokpit .bk{background:#2a1030d0}
-#kkB{right:12px;top:12px;z-index:3;min-height:44px;border-radius:14px;background:#2a1030d0;font-weight:800;font-size:14px;padding:4px 12px}
 #kkO{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}#kkI{height:38%;object-fit:contain}
 #kkS{font:400 24px/1.15 "Titan One",Nunito,sans-serif;color:#ffd45e;text-shadow:0 2px 0 #2a1030}#kkD{font-size:13px;line-height:1.2;color:#dccfe8;margin-bottom:5px}
 #kkP{display:flex;gap:9px;width:88%}#kkP div{flex:1;font-size:12px;line-height:1.2;color:#e8dcf2;white-space:nowrap}#kkP i{display:block;height:8px;border-radius:5px;background:#0009;margin:3px 0 1px;overflow:hidden}#kkP u{display:block;height:100%;background:var(--mint)}#kkP .ok u{background:#ffd45e}#kkP small{font-size:12px}
 #kkN{display:flex;align-items:center;justify-content:center;font-family:"Titan One",Nunito,sans-serif;color:#5a1f2c;white-space:nowrap;line-height:1}
-#kkE{display:flex;flex-direction:column;gap:6px;padding:8px 8px 0}#kkZ{display:flex;gap:6px;flex:none}#kkZ button{flex:1;min-height:42px;border-radius:12px;background:#3a1a45;color:#d9c6e2;font:400 16px "Titan One",Nunito,sans-serif}#kkZ button[aria-pressed=true]{background:var(--mint);color:var(--dark)}
+#kkE{display:flex;flex-direction:column;gap:6px;padding:8px 8px 0}#kkZ{display:flex;gap:6px;flex:none}#kkZ button{flex:1;min-height:42px;border-radius:12px;background:#3a1a45;color:#d9c6e2;font:400 clamp(13px,3.7vw,15px) "Titan One",Nunito,sans-serif;padding:2px}#kkZ button[aria-pressed=true]{background:var(--mint);color:var(--dark)}
 #kkM{display:flex;align-items:center;justify-content:space-between;min-height:30px;flex:none;padding:0 4px}#kkW{font-size:13.500px;line-height:1.2;color:#d9cbe6}#kkW b{color:#ffd45e;font-size:16px}
 #kkL{flex:1;overflow-y:auto;touch-action:pan-y;display:grid;gap:5px;align-content:start}
 .ks{display:grid;grid-template-columns:30px 1fr auto;gap:9px;align-items:center;background:#3a1a45;border-radius:13px;padding:5px 7px 5px 9px;min-height:57px}.ks svg{width:30px;height:30px;color:#fff0d2}.ks b{font:400 15.500px/1.1 "Titan One",Nunito,sans-serif;display:block}
 .ks p{font-size:12.500px;line-height:1.2;color:#dcc8e6;margin:1px 0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ks em{font-style:normal;color:#8ff0dc;white-space:nowrap}.ks i{display:block;height:6px;border-radius:4px;background:#0008;overflow:hidden}.ks u{display:block;height:100%;background:var(--mint)}
 .ks button{min-width:58px;min-height:46px;border-radius:12px;background:var(--red);font:400 16px/1 "Titan One",Nunito,sans-serif;color:#fff;padding:3px 6px;display:grid;grid-auto-flow:column;align-items:center;justify-content:center}.ks button small{font-size:12px;opacity:.85}.ks button s{text-decoration:none;font-size:22px;margin-left:4px}.ks button:disabled{background:#ffffff1c;color:#ffffffb0}
 .ks.um{box-shadow:inset 0 0 0 2px #ffd45e88}.ks.um svg{color:#ffd45e}.ks.um u{background:#ffd45e}.ks.zm svg,.ks.zm b{opacity:.55}
+.bd{background:var(--panel);border-radius:18px;padding:12px 8px;text-align:center;display:grid;gap:5px;align-content:start;justify-items:center}
+.bd span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#ffffff14;border:4px solid #ffffff2b}
+.bd img{width:44px;height:44px;object-fit:contain;filter:grayscale(1) brightness(.55)}
+.bd.on span{background:#8a3a6c;border-color:#ffd45e}.bd.on img{filter:none}.bd.neg.on img{filter:invert(1)}
+.bd b{font:400 14px/1.15 "Titan One",sans-serif}.bd p{font-size:13px;line-height:1.2;color:var(--mut)}.bd .pr{width:80%}
+#kkL .bd{background:#3a1a45;border-radius:14px;padding:9px 5px;gap:4px}#kkL .bd span{width:54px;height:54px;border-width:3px}#kkL .bd img{width:38px;height:38px}#kkL .bd b{font-size:13px}#kkL .bd p{font-size:12px}#kkL.od{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 #kkR{position:relative;background:none;color:#d9cbe6;font-size:13px;min-height:30px;padding:0;display:flex;align-items:center;gap:5px;flex:none;text-decoration:underline}#kkR::after{content:'';position:absolute;inset:-8px -6px}#kkR .gem{width:10px;height:14px}#kkR:disabled{opacity:.5}
 #awans{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:radial-gradient(circle at 50% 38%,#8a3a6cf5,#1c0822fa 70%);text-align:center;padding:24px}#awI{height:min(260px,34vh);animation:awI .7s cubic-bezier(.2,1.6,.4,1)}@keyframes awI{from{transform:scale(.2) rotate(-25deg);opacity:0}}#awN{font-size:44px;color:#ffd45e;text-shadow:0 4px 0 #2a1030}#awOk{min-width:220px;margin-top:16px}
 </style>
 <img id="kkT" src="img/kokpit.webp" alt="">
-<div class="top"><button class="bk" data-go="menu" aria-label="Wróć">‹</button></div><button id="kkB"></button>
+<div class="top"><button class="bk" data-go="menu" aria-label="Wróć">‹</button></div>
 <div id="kkO"><img id="kkI" alt=""><div id="kkS"></div><p id="kkD"></p><div id="kkP"></div></div>
 <div id="kkN"></div>
 <div id="kkE"><div id="kkZ"></div><div id="kkM"><p id="kkW"></p><button id="kkR"></button></div><div id="kkL"></div></div>
@@ -302,7 +305,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=18; /* taki sam numer w wersja.json */
+const VER=19; /* taki sam numer w wersja.json */
 const SIEC=9; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -1371,7 +1374,7 @@ function lobbyD(){
   return`<div class="rk ${me?'me':''}"><img src="${nmSrc(SHIPS[m.lo.ship]?+m.lo.ship:0,m.pil)}" alt=""><span><b>${stoI(m.lo.sto)}${me?TX('{0} (Ty)',nameOf(m.pil)):nameOf(m.pil)}</b><small>${s}</small></span><i style="background:${PCOL[m.n&3]}"></i></div>`}).join('')+(c.crew.length<4?`<div class="wolne">${c.mm?TX('Szukam kolejnego pilota...'):c.host?TX('Czekam na kolejną osobę'):TX('Wolne miejsce')}</div>`:'');
  const kt=c.mm||c.crew.length>1;$('coGo').textContent=c.mm&&c.crew.length<2?TX('Leć od razu'):TX('Start!');$('coGo').disabled=!kt;$('coGo').style.opacity=kt?1:.5;if(!c.mm&&!c.host&&!$('coMsg').textContent)coMsg(TX('Założyciel daje start'));
 }
-$('coNew').onclick=coNew;$('coMM').onclick=()=>mmSzukaj();$('coBack').onclick=()=>{mmN++;$('coMM').disabled=$('coNew').disabled=false;if(CO&&!CO.hid){coLeave(1);coMsg('');return}coLeave();menu()};
+$('coNew').onclick=coNew;$('coMM').onclick=()=>mmSzukaj();$('coBack').onclick=()=>{mmN++;$('coMM').disabled=$('coNew').disabled=false;if(CO&&!CO.hid){coLeave(1);coMsg('');return}coLeave();menu();trybyS()};
 $('coKod').oninput=e=>{const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(v.length===6&&!CO){mmN++;e.target.blur();coJoin(v)}};
 $('coHan').onclick=()=>hangar('up');$('coGo').onclick=()=>{if(CO&&CO.host&&(CO.mm||CO.crew.length>1))coStart()};
 function coTick(){
@@ -1556,12 +1559,11 @@ const endOk=()=>sv.endl||sv.unl>SL;
 const wNext=q=>sv.wing[q.k]<q.c.length&&(q.k==='n'||sv.wing.n>0);
 const ZLO='<svg class="gem" viewBox="0 0 17 23"><path fill="#ffc62e" d="M8.500 0 17 8v7l-8.500 8L0 15V8z"/><path fill="#fff3b8" d="M8.500 0v12L0 8z"/></svg>';
 const canBuy=()=>WING.some(q=>wNext(q)&&sv.cry>=q.c[sv.wing[q.k]])||UPS.some(u=>sv.up[u.k]<mx(u)&&sv.cry>=COST[sv.up[u.k]]);
-function show(id){for(const s of['menu','map','hangar','badges','settings','pilot','ranking','end','pause','coop','konto','sklep','kokpit'])$(s).classList.toggle('hide',s!==id);$('hud').classList.toggle('hide',id!==null)}
+function show(id){for(const s of['menu','map','hangar','tryby','settings','pilot','ranking','end','pause','coop','konto','sklep','kokpit'])$(s).classList.toggle('hide',s!==id);$('hud').classList.toggle('hide',id!==null)}
 function menu(){
  mode='menu';G=null;ban=null;tryP=null;back(secOf(cur()));planet.x=310;planet.y=H*.3;planet.r=105;drawPlayer(sv.up.gun);if(CO)return lobby(1);show('menu');checkVer();reklamaInit();
  $('menuSub').textContent=sv.ng.g?TX('Galaktyka {0}',sv.ng.g+1)+': '+SEK[secOf(cur())].n:sv.unl>LAST?TX('Wszystkie sektory oczyszczone!'):SEK[secOf(cur())].n;
- $('mPlay').textContent=TX('Leć! Poziom {0}',cur());$('mHan').classList.toggle('dot',canBuy());$('mEnd').innerHTML=TX('Bez końca')+(endOk()?'':`<small>${TX('po 1. bossie')}</small>`);
- $('mEnd').disabled=!endOk();$('mEnd').style.opacity=endOk()?1:.55;$('mKok').classList.toggle('dot',wolneP()>0);
+ $('mPlay').textContent=TX('Leć! Poziom {0}',cur());$('mHan').classList.toggle('dot',canBuy());$('mKok').classList.toggle('dot',wolneP()>0);
  const m=mission(),M=MIS[m.i];$('mis').innerHTML=`<img src="${src(M[3])}" alt=""><b>${m.ok?TX('Misja wykonana!'):M[2]}</b>${m.ok?`<small>${TX('Nowa jutro')}</small>`:`<span class="cash">${GEM}${prize()}</span>`}<div class="pr" style="grid-column:2"><i style="width:${m.p/M[1]*100}%"></i></div><small>${m.ok&&sv.str>1?TX('{0}. dzień z rzędu',sv.str):m.p+' / '+M[1]}</small>`;
 }
 let pilB=null;function pilots(back){pilB=back||null;const e=$('pilI');e.value=sv.pil?nameOf(sv.pil):'';$('pilX').classList.toggle('hide',!back);show('pilot');pilV()}
@@ -1581,8 +1583,12 @@ function mapS(){
  const gM=gMax();$('mapG').classList.toggle('hide',!gM);$('mapG').innerHTML=Array.from({length:gM+1},(_,g)=>`<button data-g="${g}" aria-pressed="${g===sv.ng.g}">${TX('Galaktyka {0}',g+1)}</button>`).join('');const U=gUnl(),ST=gStars();
  $('mapL').innerHTML=SEK.slice(0,8*Math.min(6,Math.ceil(U/HALF))).map((s,i)=>`${i&&i%8===0?`<h2 class="mirH">${['',TX('Wymiar lustrzany'),TX('Daleki kosmos'),TX('Odbicie otchłani'),TX('Zaginione światy'),TX('Ostatnie odbicie')][i/8]}</h2>`:''}<div class="sek" style="background:${s.c[1]}"><h2>${s.n}</h2><div class="lv">${Array.from({length:SL},(_,j)=>{const n=i*SL+j+1,o=n<=U;return`<button data-l="${n}" class="${j===SL-1&&o?'boss':''}" ${o?'':'disabled'} aria-label="${TX('Poziom {0}',n)}">${n}${o?`<span class="st">${[1,2,3].map(k=>STAR((ST[n]||0)>=k)).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('')+(U>400||sv.ng.g?'':`<p style="text-align:center;padding:8px 0 14px">${U>320?TX('Za 400. poziomem czeka Ostatnie odbicie.'):U>240?TX('Za 320. poziomem czekają Zaginione światy.'):U>DAL?TX('Za 240. poziomem czeka Odbicie otchłani.'):U>HALF?TX('Za 160. poziomem czeka Daleki kosmos.'):TX('Za 80. poziomem czeka Wymiar lustrzany.')}</p>`);show('map');$('mapL').querySelectorAll('.sek')[secOf(cur())].scrollIntoView();
 }
-function badS(){$('badN').textContent=Object.keys(sv.bad).length+'/'+BAD.length;
- $('badL').innerHTML=BORD.map(i=>{const b=BAD[i],on=sv.bad[i],v=Math.min(b[4],b[3]());return`<div class="bd ${on?'on':''} ${b[5]?'neg':''}"><span><img src="${src(b[2])}" alt=""></span><b>${b[0]}</b><p>${b[1]}</p>${on||b[4]===1?'':`<div class="pr"><i style="width:${v/b[4]*100}%"></i></div><p>${v} / ${b[4]}</p>`}</div>`}).join('');show('badges')}
+const badH=()=>BORD.map(i=>{const b=BAD[i],on=sv.bad[i],v=Math.min(b[4],b[3]());return`<div class="bd ${on?'on':''} ${b[5]?'neg':''}"><span><img src="${src(b[2])}" alt="" loading="lazy"></span><b>${b[0]}</b><p>${b[1]}</p>${on||b[4]===1?'':`<div class="pr"><i style="width:${v/b[4]*100}%"></i></div><p>${v} / ${b[4]}</p>`}</div>`}).join('');
+/* ===== INNE TRYBY GRY ===== nowy tryb albo wydarzenie to jeden wpis: id, nazwa, opis, dwa kolory, obrazki, warunek, napis pod spodem, uruchomienie */
+const TRYBY=[
+ {id:'mEnd',n:TX('Lot bez końca'),d:TX('Fala za falą, aż do zestrzelenia'),c:['#a3324f','#54204f'],im:['boss8'],ok:()=>endOk(),t:()=>endOk()?sv.rec?TX('Rekord: fala {0}',sv.rec):TX('Ustanów pierwszy rekord'):TX('Otwiera się po 1. bossie'),go:()=>start(5,true)},
+ {id:'mCo',n:TX('Zagraj razem'),d:TX('Wspólny lot dla 2 do 4 osób'),c:['#1f7f86','#3a2a70'],im:['gracz1','gracz2'],ok:()=>!!SB.url,t:()=>TX('Znajomi lub gracze online'),go:()=>coopS()}];
+function trybyS(){mode='menu';G=null;$('trL').innerHTML=TRYBY.map((q,i)=>`<button class="tr" id="${q.id}" data-tr="${i}" style="--c1:${q.c[0]};--c2:${q.c[1]}" ${q.ok()?'':'disabled'}><span>${q.im.map((m,j)=>`<img src="${src(m)}" class="${q.im.length>1?'ab'[j]:''}" alt="">`).join('')}</span><div><b>${q.n}</b><p>${q.d}</p><em>${q.t()}</em></div></button>`).join('');show('tryby')}
 /* ===== KOKPIT ===== grafika 1449x2576; panele leżą w jej współrzędnych i skalują się razem z nią */
 let kT=0,kRes=0;
 function kokpit(){
@@ -1592,9 +1598,9 @@ function kokpit(){
  const st=STO[sv.sto],nx=STO[sv.sto+1],p=stoP();$('kkI').src=`img/stopien${st[1]}.webp`;$('kkS').textContent=st[0];$('kkD').textContent=nx?TX('Do stopnia {0}',nx[0]):TX('Najwyższy stopień!');
  $('kkP').innerHTML=nx?[TX('Poziomy'),TX('Ulepszenia'),TX('Mistrzostwo {0}','').trim(),TX('Skille')].map((n,i)=>nx[i+2]?`<div class="${p[i]>=nx[i+2]?'ok':''}">${n}<i><u style="width:${Math.min(1,p[i]/nx[i+2])*100}%"></u></i><small>${Math.min(p[i],nx[i+2])}/${nx[i+2]}</small></div>`:'').join(''):'';
  const N=$('kkN'),q=document.createElement('span');q.style.flex='none';q.textContent=nameOf(sv.pil);N.replaceChildren(q);const z=Math.min(150*S,46);N.style.fontSize=z+'px';N.style.fontSize=z*Math.min(1,(N.clientWidth-4)/q.offsetWidth)+'px';
- $('kkB').textContent=TX('Odznaki {0}/{1}',Object.keys(sv.bad).length,BAD.length);
- const wo=wolneP(),L=SKI[kT][1],su=L.slice(0,3).reduce((a,k)=>a+sv.sk[k[0]],0);
- $('kkZ').innerHTML=SKI.map((q,i)=>`<button data-kt="${i}" aria-pressed="${i===kT}">${q[0]}</button>`).join('');
+ const wo=wolneP(),od=kT===3,L=SKI[od?0:kT][1],su=L.slice(0,3).reduce((a,k)=>a+sv.sk[k[0]],0);
+ $('kkZ').innerHTML=SKI.map((q,i)=>`<button data-kt="${i}" aria-pressed="${i===kT}">${q[0]}</button>`).join('')+`<button data-kt="3" aria-pressed="${od}">${TX('Odznaki')}</button>`;$('kkL').classList.toggle('od',od);
+ if(od){$('kkW').innerHTML=TX('Zdobyte odznaki: {0} z {1}','<b>'+Object.keys(sv.bad).length+'</b>',BAD.length);$('kkR').classList.add('hide');$('kkL').innerHTML=badH();return}
  $('kkW').innerHTML=wo?TX('Wolne punkty: {0}',`<b>${wo}</b>`):TX('Nowy boss to nowy punkt');
  $('kkL').innerHTML=L.map(([k,n,d,f,ic],i)=>{const v=sv.sk[k],G3=i===3,zam=G3&&!v&&su<SGW,max=v>=SMAX;return`<div class="ks ${G3?'um':''} ${zam?'zm':''}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><div><b>${n}</b><p>${zam?TX('Brakuje punktów w tej ścieżce: {0}',SGW-su):d+': <em>'+(v?f(v)+(max?'':' › '+f(v+1)):f(1))+'</em>'}</p><i><u style="width:${v/SMAX*100}%"></u></i></div><button data-sk="${k}" aria-label="${TX('Rozwiń: {0}',n)}" ${zam||max||!wo?'disabled':''}>${max?'✓':v+'<small>/'+SMAX+'</small>'}${max||zam||!wo?'':'<s>+</s>'}</button></div>`}).join('');
  $('kkR').classList.toggle('hide',!wydP());$('kkR').disabled=sv.cry<RESK;$('kkR').innerHTML=kRes?TX('Na pewno? Wszystkie punkty wrócą'):TX('Rozdaj od nowa')+' '+GEM+RESK;
@@ -1654,12 +1660,12 @@ function pause(who){if(mode!=='play'||G.done)return;mode='pause';touch=null;save
 $('bPause').onclick=()=>pause();$('bBomb').addEventListener('pointerdown',e=>{e.preventDefault();bomb()});
 $('pGo').onclick=()=>{audio();if(CO)return coGo();mode='play';show(null)};$('pRe').onclick=()=>G.tut?tut():start(G.n,G.endless);
 $('pQuit').onclick=()=>{if(CO)return coQuit();if(G.tut)sv.tut=1;sv.cry+=Math.round(G.cry*krM());if(G.endless)record(G.w);save();if(G.endless)syncRank();menu()};
-$('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('mRodo').onclick=()=>NAT.zgody().catch(()=>{});$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mCo').onclick=()=>coopS();$('mMap').onclick=mapS;$('mKok').onclick=()=>kokpit();$('kkB').onclick=badS;$('kkR').onclick=skillR;$('awOk').onclick=awansX;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{if(e.target.closest('#sNag'))return nagroda();const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('mEnd').onclick=()=>start(5,true);$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
+$('mPlay').onclick=()=>!sv.tut&&sv.unl===1?tut():start(cur());$('mTut').onclick=tut;$('mRodo').onclick=()=>NAT.zgody().catch(()=>{});$('jez').onclick=e=>{const b=e.target.closest('[data-j]');if(!b||b.dataset.j===LANG)return;save();try{localStorage.setItem('star-patrol.jezyk',b.dataset.j)}catch(e){}location.reload()};$('hFly').onclick=()=>CO?menu():start(cur());$('mTry').onclick=trybyS;$('mMap').onclick=mapS;$('mKok').onclick=()=>kokpit();$('kkR').onclick=skillR;$('awOk').onclick=awansX;$('mSet').onclick=settings;$('mKon').onclick=konto;$('mSkl').onclick=()=>sklep('settings');$('hZl').onclick=()=>sklep('hangar');$('sX').onclick=sklepX;$('sL').onclick=e=>{if(e.target.closest('#sNag'))return nagroda();const b=e.target.closest('[data-sku]');if(b)kupZ(b.dataset.sku)};$('kX').onclick=settings;$('kF').onclick=kSzukaj;$('kZ').onclick=kWczytaj;$('kUs').onclick=kUsun;$('kSh').onclick=()=>share(TX('Star Patrol, mój tajny kod postępów: {0}',kodF(sv.kod)));$('znS').onclick=()=>SP1&&share(TX('Zagraj ze mną w Star Patrol! Mój kod gracza: {0}',SP1.ja.tag));$('znA').onclick=()=>{const t=kodC($('znI').value);if(t.length===6){$('znI').blur();znajomy(t)}else $('znM').textContent=TX('Kod gracza ma 6 znaków.')};$('znE').onclick=()=>{znDel^=1;drawRank()};for(const k of['znI','kI'])$(k).onkeydown=e=>{e.stopPropagation();if(e.key==='Enter')$(k==='znI'?'znA':'kF').click()};$('pilE').onclick=()=>pilots(settings);$('mRank').onclick=rankS;$('rkGo').onclick=()=>start(5,true);$('mRank').classList.toggle('hide',!SB.url);$('mHan').onclick=()=>hangar('up');$('eHan').onclick=()=>{back(secOf(cur()));hangar('up')};
 $('mMus').onclick=$('pMus').onclick=()=>{sv.mus=!sv.mus;save();audio();musOn();sndT()};
 $('mSnd').onclick=$('pSnd').onclick=()=>{sv.snd=!sv.snd;save();audio();sndT()};
 document.addEventListener('click',e=>{audio();const b=e.target.closest('button');if(!b||b.disabled)return;snd('click');const d=b.dataset;
  if(d.r){rT=d.r;znDel=0;drawRank();return}if(d.zx){znajomy(d.zx,1);return}if(d.za){b.disabled=true;b.textContent=TX('Dodaję...');znajomy(d.za).then(()=>{b.textContent=SP1&&SP1.zn.some(z=>z.tag===d.za)?TX('Dodano'):TX('Nie udało się')});return}if(d.t){hangar(d.t);return}if(d.m||d.w||d.c||d.b){shop(d);return}
- if(d.go)d.go==='kok'?kokpit():menu();
+ if(d.go)menu();if(d.tr){TRYBY[+d.tr].go();return}
  if(d.kt){kT=+d.kt;kokpit();$('kkL').scrollTop=0;return}if(d.sk){skillUp(d.sk);return}
  if(d.s){const i=+d.s;if(!sv.own.includes(i)&&sv.cry>=SHIPS[i].c){sv.cry-=SHIPS[i].c;sv.own.push(i);snd('pow')}if(sv.own.includes(i))sv.ship=i;save();drawPlayer(sv.up.gun);badges();const l=$('hBox'),y=l.scrollTop;hangar();l.scrollTop=y}if(d.g){sv.ng.g=+d.g;save();mapS()}if(d.l)start(+d.l);
  if(d.u){const l=sv.up[d.u];if(l<mx(UPS.find(u=>u.k===d.u))&&sv.cry>=COST[l]){sv.cry-=COST[l];sv.up[d.u]++;save();snd('pow');badges();const box=$('hBox'),y=box.scrollTop;hangar();box.scrollTop=y}}});

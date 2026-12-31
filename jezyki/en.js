@@ -1,5 +1,13 @@
 /* English. Klucz to polski tekst z gry, {0} {1} to miejsca na wartości. Gdy trzeba odmieniać przez liczby, zamiast tekstu można wpisać funkcję: n=>n===1?"...":"..." */
 Object.assign(TLUM,{
+"Inne tryby gry":"Other game modes",
+"Fala za falą, aż do zestrzelenia":"Wave after wave until you go down",
+"Rekord: fala {0}":"Best: wave {0}",
+"Ustanów pierwszy rekord":"Set your first record",
+"Otwiera się po 1. bossie":"Opens after the 1st boss",
+"Wspólny lot dla 2 do 4 osób":"A shared flight for 2 to 4 players",
+"Znajomi lub gracze online":"Friends or online players",
+"Zdobyte odznaki: {0} z {1}":"Badges earned: {0} of {1}",
 "Admirał":"Admiral",
 "Atak":"Attack",
 "Celne oko":"Sharp Eye",
