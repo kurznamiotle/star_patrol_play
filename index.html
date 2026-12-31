@@ -135,10 +135,10 @@ canvas{display:block}
 
 <div id="tryby" class="scr dim hide">
 <style>
-.tr{position:relative;display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;min-height:132px;padding:12px 16px 12px 10px;border-radius:22px;text-align:left;background:linear-gradient(110deg,var(--c1),var(--c2));box-shadow:0 5px 0 #1c0822;overflow:hidden}
-.tr:active{transform:translateY(3px)}.tr span{position:relative;height:104px;display:block}.tr img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}.tr img.a{inset:0 38px 20px 0;max-height:72px}.tr img.b{inset:26px 4px 0 34px;max-height:72px}
-.tr b{font:400 23px/1.1 "Titan One",Nunito,sans-serif;display:block}.tr p{font-size:15px;line-height:1.3;margin-top:5px;color:#fff4e2d8}.tr em{font-style:normal;display:inline-block;margin-top:8px;font-size:14px;font-weight:800;background:#1c082299;border-radius:9px;padding:3px 10px;color:#ffd45e}
-.tr:disabled{filter:grayscale(.75) brightness(.72);cursor:default}
+.tryb{position:relative;display:grid;grid-template-columns:104px 1fr;gap:14px;align-items:center;min-height:132px;padding:12px 16px 12px 10px;border-radius:22px;text-align:left;background:linear-gradient(110deg,var(--c1),var(--c2));box-shadow:0 5px 0 #1c0822;overflow:hidden}
+.tryb:active{transform:translateY(3px)}.tryb span{position:relative;height:104px;display:block}.tryb img{position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%}.tryb img.a{inset:0 38px 20px 0;max-height:72px}.tryb img.b{inset:26px 4px 0 34px;max-height:72px}
+.tryb b{font:400 23px/1.1 "Titan One",Nunito,sans-serif;display:block}.tryb p{font-size:15px;line-height:1.3;margin-top:5px;color:#fff4e2d8}.tryb em{font-style:normal;display:inline-block;margin-top:8px;font-size:14px;font-weight:800;background:#1c082299;border-radius:9px;padding:3px 10px;color:#ffd45e}
+.tryb:disabled{filter:grayscale(.75) brightness(.72);cursor:default}
 </style>
 <div class="top"><button class="bk" data-go="menu" aria-label="Wróć">‹</button><h2 style="font-size:28px">Inne tryby gry</h2></div>
 <div class="list" id="trL"></div>
@@ -305,7 +305,7 @@ canvas{display:block}
 </div>
 
 <script>
-const VER=19; /* taki sam numer w wersja.json */
+const VER=20; /* taki sam numer w wersja.json */
 const SIEC=9; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -1588,7 +1588,7 @@ const badH=()=>BORD.map(i=>{const b=BAD[i],on=sv.bad[i],v=Math.min(b[4],b[3]());
 const TRYBY=[
  {id:'mEnd',n:TX('Lot bez końca'),d:TX('Fala za falą, aż do zestrzelenia'),c:['#a3324f','#54204f'],im:['boss8'],ok:()=>endOk(),t:()=>endOk()?sv.rec?TX('Rekord: fala {0}',sv.rec):TX('Ustanów pierwszy rekord'):TX('Otwiera się po 1. bossie'),go:()=>start(5,true)},
  {id:'mCo',n:TX('Zagraj razem'),d:TX('Wspólny lot dla 2 do 4 osób'),c:['#1f7f86','#3a2a70'],im:['gracz1','gracz2'],ok:()=>!!SB.url,t:()=>TX('Znajomi lub gracze online'),go:()=>coopS()}];
-function trybyS(){mode='menu';G=null;$('trL').innerHTML=TRYBY.map((q,i)=>`<button class="tr" id="${q.id}" data-tr="${i}" style="--c1:${q.c[0]};--c2:${q.c[1]}" ${q.ok()?'':'disabled'}><span>${q.im.map((m,j)=>`<img src="${src(m)}" class="${q.im.length>1?'ab'[j]:''}" alt="">`).join('')}</span><div><b>${q.n}</b><p>${q.d}</p><em>${q.t()}</em></div></button>`).join('');show('tryby')}
+function trybyS(){mode='menu';G=null;$('trL').innerHTML=TRYBY.map((q,i)=>`<button class="tryb" id="${q.id}" data-tr="${i}" style="--c1:${q.c[0]};--c2:${q.c[1]}" ${q.ok()?'':'disabled'}><span>${q.im.map((m,j)=>`<img src="${src(m)}" class="${q.im.length>1?'ab'[j]:''}" alt="">`).join('')}</span><div><b>${q.n}</b><p>${q.d}</p><em>${q.t()}</em></div></button>`).join('');show('tryby')}
 /* ===== KOKPIT ===== grafika 1449x2576; panele leżą w jej współrzędnych i skalują się razem z nią */
 let kT=0,kRes=0;
 function kokpit(){
