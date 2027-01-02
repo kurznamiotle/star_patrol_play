@@ -1,3 +1,4 @@
+-- wdrożone 2 stycznia 2027 (migracja sp_statystyki)
 create table public.sp_s_gracze(
   id uuid primary key, od date not null, kraj text not null default 'XX' check (kraj ~ '^[A-Z0-9]{2}$'),
   jezyk text not null check (jezyk ~ '^[a-z]{2,3}$'), wersja int not null, kanal text not null check (kanal in ('sklep','test','www')),
