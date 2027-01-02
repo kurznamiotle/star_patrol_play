@@ -1,5 +1,13 @@
 /* 한국어. Opis formatu: jezyki/en.js */
 Object.assign(TLUM,{
+"Statystyki: tak":"통계: 켜짐",
+"Statystyki: nie":"통계: 꺼짐",
+"Pomożesz ulepszyć grę?":"게임 개선에 참여하시겠어요?",
+"Chcemy zbierać statystyki gry: poziomy, czas, kraj, język i wersję. Bez imienia i bez adresu. Zmienisz to w Ustawieniach.":"게임 통계(레벨, 시간, 국가, 언어, 버전)를 수집하려고 합니다. 이름과 주소는 포함되지 않습니다. 설정에서 바꿀 수 있습니다.",
+"Zgadzam się":"동의",
+"Nie, dziękuję":"아니요",
+"Liczymy poziomy, czas gry i kraj, bez imienia. Wyłączenie kasuje te dane.":"이름 없이 레벨, 플레이 시간, 국가만 집계합니다. 끄면 데이터가 삭제됩니다.",
+"Prywatność":"개인정보",
 "Grafika":"그래픽",
 "Wibracje: tak":"진동: 켜짐",
 "Wibracje: nie":"진동: 꺼짐",

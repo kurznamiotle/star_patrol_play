@@ -1,5 +1,13 @@
 /* 日本語. Opis formatu: jezyki/en.js */
 Object.assign(TLUM,{
+"Statystyki: tak":"統計: オン",
+"Statystyki: nie":"統計: オフ",
+"Pomożesz ulepszyć grę?":"ゲームの改善に協力しますか？",
+"Chcemy zbierać statystyki gry: poziomy, czas, kraj, język i wersję. Bez imienia i bez adresu. Zmienisz to w Ustawieniach.":"ゲームの統計（レベル、時間、国、言語、バージョン）を収集したいと考えています。名前や住所は含みません。設定で変更できます。",
+"Zgadzam się":"同意する",
+"Nie, dziękuję":"いいえ",
+"Liczymy poziomy, czas gry i kraj, bez imienia. Wyłączenie kasuje te dane.":"レベル、プレイ時間、国を集計します。名前は含みません。オフにするとデータは削除されます。",
+"Prywatność":"プライバシー",
 "Grafika":"グラフィック",
 "Wibracje: tak":"振動: オン",
 "Wibracje: nie":"振動: オフ",

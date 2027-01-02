@@ -1,5 +1,13 @@
 /* Bahasa Indonesia. Opis formatu: jezyki/en.js */
 Object.assign(TLUM,{
+"Statystyki: tak":"Statistik: ya",
+"Statystyki: nie":"Statistik: tidak",
+"Pomożesz ulepszyć grę?":"Bantu perbaiki game ini?",
+"Chcemy zbierać statystyki gry: poziomy, czas, kraj, język i wersję. Bez imienia i bez adresu. Zmienisz to w Ustawieniach.":"Kami ingin mengumpulkan statistik game: level, waktu, negara, bahasa, dan versi. Tanpa nama dan alamat. Bisa diubah di Pengaturan.",
+"Zgadzam się":"Setuju",
+"Nie, dziękuję":"Tidak, terima kasih",
+"Liczymy poziomy, czas gry i kraj, bez imienia. Wyłączenie kasuje te dane.":"Kami menghitung level, waktu main, dan negara, tanpa namamu. Mematikannya menghapus data ini.",
+"Prywatność":"Privasi",
 "Grafika":"Grafis",
 "Wibracje: tak":"Getaran: ya",
 "Wibracje: nie":"Getaran: tidak",

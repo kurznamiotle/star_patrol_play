@@ -1,5 +1,13 @@
 /* Español. Opis formatu: jezyki/en.js */
 Object.assign(TLUM,{
+"Statystyki: tak":"Estadísticas: sí",
+"Statystyki: nie":"Estadísticas: no",
+"Pomożesz ulepszyć grę?":"¿Ayudas a mejorar el juego?",
+"Chcemy zbierać statystyki gry: poziomy, czas, kraj, język i wersję. Bez imienia i bez adresu. Zmienisz to w Ustawieniach.":"Queremos recoger estadísticas del juego: niveles, tiempo, país, idioma y versión. Sin nombre ni dirección. Puedes cambiarlo en Ajustes.",
+"Zgadzam się":"Acepto",
+"Nie, dziękuję":"No, gracias",
+"Liczymy poziomy, czas gry i kraj, bez imienia. Wyłączenie kasuje te dane.":"Contamos niveles, tiempo de juego y país, sin tu nombre. Al desactivarlo se borran los datos.",
+"Prywatność":"Privacidad",
 "Grafika":"Gráficos",
 "Wibracje: tak":"Vibración: sí",
 "Wibracje: nie":"Vibración: no",

@@ -1,5 +1,13 @@
 /* English. Klucz to polski tekst z gry, {0} {1} to miejsca na wartości. Gdy trzeba odmieniać przez liczby, zamiast tekstu można wpisać funkcję: n=>n===1?"...":"..." */
 Object.assign(TLUM,{
+"Statystyki: tak":"Statistics: on",
+"Statystyki: nie":"Statistics: off",
+"Pomożesz ulepszyć grę?":"Help improve the game?",
+"Chcemy zbierać statystyki gry: poziomy, czas, kraj, język i wersję. Bez imienia i bez adresu. Zmienisz to w Ustawieniach.":"We'd like to collect game statistics: levels, time, country, language and version. No name and no address. You can change this in Settings.",
+"Zgadzam się":"I agree",
+"Nie, dziękuję":"No, thanks",
+"Liczymy poziomy, czas gry i kraj, bez imienia. Wyłączenie kasuje te dane.":"We count levels, play time and country, without your name. Turning this off deletes the data.",
+"Prywatność":"Privacy",
 "Grafika":"Graphics",
 "Wibracje: tak":"Vibration: on",
 "Wibracje: nie":"Vibration: off",
