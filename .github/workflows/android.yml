@@ -4,7 +4,7 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ['aplikacja/**', 'index.html', 'jezyki/**', 'img/**', 'font/**', '.github/workflows/android.yml']
+    paths: ['aplikacja/**', 'index.html', 'jezyki/**', 'img/**', 'font/**', 'dzwiek/**', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: write
