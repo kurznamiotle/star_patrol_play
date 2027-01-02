@@ -1,5 +1,13 @@
 /* English. Klucz to polski tekst z gry, {0} {1} to miejsca na wartości. Gdy trzeba odmieniać przez liczby, zamiast tekstu można wpisać funkcję: n=>n===1?"...":"..." */
 Object.assign(TLUM,{
+"Kokpit pilota: 12 skilli, odznaki i stopnie od Rekruta do Legendy":"Pilot cockpit: 12 skills, badges and ranks from Recruit to Legend",
+"10 nowych pocisków wrogów i laser":"10 new enemy projectiles and a laser",
+"Ekran „Inne tryby gry”: lot bez końca i wspólny lot w jednym miejscu":"\"Other game modes\" screen: endless flight and co-op in one place",
+"Czytelniejsza walka i rzadszy super ogień":"Clearer battles and less frequent super fire",
+"Łatwiejsi bossowie na poziomach 60 i 70":"Easier bosses on levels 60 and 70",
+"Płynniejsza gra na słabszych telefonach i wybór jakości grafiki":"Smoother play on weaker phones and a graphics quality setting",
+"Imię pilota do 15 znaków i wyłącznik wibracji":"Pilot names up to 15 characters and a vibration switch",
+"8 nowych języków":"8 new languages",
 "Mini boss!":"Mini boss!",
 "Królowa Os":"Wasp Queen",
 "Okręt Flagowy":"Flagship",
@@ -17,8 +25,6 @@ Object.assign(TLUM,{
 "Lecimy!":"Let's fly!",
 "Mini bossowie na poziomach 5, 15, 25 i dalej":"Mini bosses on levels 5, 15, 25 and beyond",
 "Nowe dźwięki i żywa muzyka w walce z bossem":"New sounds and lively boss music",
-"Wydanie punktu skilla trzeba potwierdzić drugim kliknięciem":"Spending a skill point now needs a second tap",
-"Nowe języki: hindi, turecki i filipiński":"New languages: Hindi, Turkish and Filipino",
 "Statystyki: tak":"Statistics: on",
 "Statystyki: nie":"Statistics: off",
 "Pomożesz ulepszyć grę?":"Help improve the game?",

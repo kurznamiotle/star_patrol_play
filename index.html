@@ -283,7 +283,7 @@ html:is([lang=ja],[lang=ko],[lang=hi]) body *{font-weight:800!important}html[lan
 <p id="akM" role="status" style="min-height:24px;margin-top:12px"></p>
 </div>
 
-<div id="nowosci" class="scr dim hide" style="justify-content:center"><style>#noL{list-style:none;margin:14px 0 20px;padding:0;display:grid;gap:9px}#noL li{background:var(--panel);border-radius:16px;padding:13px 15px 13px 44px;position:relative;line-height:1.35}#noL li::before{content:"";position:absolute;left:17px;top:18px;width:12px;height:12px;background:var(--mint);transform:rotate(45deg);border-radius:3px}</style>
+<div id="nowosci" class="scr dim hide" style="justify-content:safe center"><style>#noL{list-style:none;margin:12px 0 16px;padding:0;max-height:calc(100vh - 210px);max-height:calc(100dvh - 210px);overflow-y:auto;grid-auto-rows:max-content;touch-action:pan-y;display:grid;gap:6px;font-size:15px}#noL li{background:var(--panel);border-radius:13px;padding:8px 12px 8px 36px;position:relative;line-height:1.3}#noL li::before{content:"";position:absolute;left:14px;top:13px;width:10px;height:10px;background:var(--mint);transform:rotate(45deg);border-radius:3px}</style>
 <h2 style="text-align:center">Co nowego</h2>
 <ul id="noL"></ul>
 <button class="big" id="noOk">Lecimy!</button>
@@ -335,7 +335,7 @@ html:is([lang=ja],[lang=ko],[lang=hi]) body *{font-weight:800!important}html[lan
 </div>
 
 <script>
-const VER=24; /* taki sam numer w wersja.json */
+const VER=25; /* taki sam numer w wersja.json */
 const SIEC=9; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -1806,7 +1806,16 @@ addEventListener('resize',size);
 /* samoczynna aktualizacja: sprawdza w menu, nigdy w trakcie lotu */
 let verT=0;
 /* ===== NOWOŚCI ===== pokazują się raz po aktualizacji; nowy gracz ich nie widzi. Przy każdej wersji do sklepu podmień listę i numer. */
-const NOWE={v:24,l:[TX('Mini bossowie na poziomach 5, 15, 25 i dalej'),TX('Nowe dźwięki i żywa muzyka w walce z bossem'),TX('Wydanie punktu skilla trzeba potwierdzić drugim kliknięciem'),TX('Nowe języki: hindi, turecki i filipiński')]},NOK='star-patrol.nowosci';
+const NOWE={v:25,l:[TX('Mini bossowie na poziomach 5, 15, 25 i dalej'),
+ TX('Kokpit pilota: 12 skilli, odznaki i stopnie od Rekruta do Legendy'),
+ TX('10 nowych pocisków wrogów i laser'),
+ TX('Nowe dźwięki i żywa muzyka w walce z bossem'),
+ TX('Ekran „Inne tryby gry”: lot bez końca i wspólny lot w jednym miejscu'),
+ TX('Czytelniejsza walka i rzadszy super ogień'),
+ TX('Łatwiejsi bossowie na poziomach 60 i 70'),
+ TX('Płynniejsza gra na słabszych telefonach i wybór jakości grafiki'),
+ TX('Imię pilota do 15 znaków i wyłącznik wibracji'),
+ TX('8 nowych języków')]},NOK='star-patrol.nowosci';
 let nowW=0;try{nowW=+localStorage.getItem(NOK)||0}catch(e){}
 const nowZ=()=>{nowW=NOWE.v;try{localStorage.setItem(NOK,NOWE.v)}catch(e){}};
 function nowPok(){if(nowW>=NOWE.v)return false;if(!sv.pil||sv.unl<2&&!sv.rec&&!sv.tut){nowZ();return false}return true}
