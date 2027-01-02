@@ -1,0 +1,151 @@
+commit fdce5b891236c80ffb448a0a0195aee229be39c1 wynik success
+> Task :capacitor-community-admob:copyReleaseJniLibsProjectOnly
+> Task :capacitor-share:mergeReleaseJniLibFolders
+> Task :capacitor-share:mergeReleaseNativeLibs NO-SOURCE
+> Task :capacitor-share:copyReleaseJniLibsProjectOnly
+> Task :capawesome-capacitor-app-update:mergeReleaseJniLibFolders
+> Task :capawesome-capacitor-app-update:mergeReleaseNativeLibs NO-SOURCE
+> Task :capawesome-capacitor-app-update:copyReleaseJniLibsProjectOnly
+> Task :capgo-native-purchases:mergeReleaseJniLibFolders
+> Task :capgo-native-purchases:mergeReleaseNativeLibs NO-SOURCE
+> Task :capgo-native-purchases:copyReleaseJniLibsProjectOnly
+> Task :app:writeReleaseAppMetadata
+> Task :app:mergeReleaseNativeLibs
+> Task :app:collectReleaseDependencies
+> Task :app:configureReleaseDependencies
+> Task :capacitor-android:createFullJarRelease
+> Task :capacitor-android:extractProguardFiles
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libnative_ui_png.so. Run with --info option to learn more.
+
+> Task :capacitor-android:generateReleaseLintModel
+> Task :app:extractReleaseNativeSymbolTables
+> Task :capacitor-android:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-app:createFullJarRelease
+> Task :capacitor-app:extractProguardFiles
+> Task :capacitor-app:generateReleaseLintModel
+> Task :capacitor-app:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-community-admob:extractProguardFiles
+> Task :capacitor-community-admob:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-share:createFullJarRelease
+> Task :capacitor-share:extractProguardFiles
+> Task :capacitor-share:generateReleaseLintModel
+> Task :capacitor-share:prepareLintJarForPublish UP-TO-DATE
+> Task :capawesome-capacitor-app-update:createFullJarRelease
+> Task :capawesome-capacitor-app-update:extractProguardFiles
+> Task :capawesome-capacitor-app-update:generateReleaseLintModel
+> Task :capawesome-capacitor-app-update:prepareLintJarForPublish UP-TO-DATE
+> Task :capgo-native-purchases:createFullJarRelease
+> Task :capgo-native-purchases:extractProguardFiles
+> Task :capgo-native-purchases:generateReleaseLintModel
+> Task :capgo-native-purchases:prepareLintJarForPublish UP-TO-DATE
+> Task :capacitor-community-admob:extractDeepLinksForAarRelease
+> Task :capacitor-community-admob:checkReleaseAarMetadata
+> Task :capacitor-community-admob:extractReleaseAnnotations
+> Task :capacitor-app:extractDeepLinksForAarRelease
+> Task :capacitor-app:checkReleaseAarMetadata
+> Task :capacitor-app:extractReleaseAnnotations
+> Task :capacitor-app:mergeReleaseConsumerProguardFiles
+> Task :capacitor-share:extractDeepLinksForAarRelease
+> Task :capacitor-share:checkReleaseAarMetadata
+> Task :capacitor-share:extractReleaseAnnotations
+> Task :capacitor-share:mergeReleaseConsumerProguardFiles
+> Task :capawesome-capacitor-app-update:checkReleaseAarMetadata
+> Task :capawesome-capacitor-app-update:extractDeepLinksForAarRelease
+> Task :capawesome-capacitor-app-update:extractReleaseAnnotations
+> Task :capawesome-capacitor-app-update:mergeReleaseConsumerProguardFiles
+> Task :capacitor-share:mergeReleaseJavaResource
+> Task :capacitor-app:mergeReleaseJavaResource
+> Task :capawesome-capacitor-app-update:mergeReleaseJavaResource
+> Task :capacitor-share:syncReleaseLibJars
+> Task :capacitor-app:syncReleaseLibJars
+> Task :capacitor-app:bundleReleaseLocalLintAar
+> Task :capacitor-share:bundleReleaseLocalLintAar
+> Task :capawesome-capacitor-app-update:syncReleaseLibJars
+> Task :capawesome-capacitor-app-update:bundleReleaseLocalLintAar
+> Task :capgo-native-purchases:extractDeepLinksForAarRelease
+> Task :capgo-native-purchases:checkReleaseAarMetadata
+> Task :capgo-native-purchases:extractReleaseAnnotations
+> Task :capgo-native-purchases:mergeReleaseConsumerProguardFiles
+> Task :capgo-native-purchases:mergeReleaseJavaResource
+> Task :capacitor-android:checkReleaseAarMetadata
+> Task :capgo-native-purchases:syncReleaseLibJars
+> Task :capgo-native-purchases:bundleReleaseLocalLintAar
+> Task :capacitor-android:extractDeepLinksForAarRelease
+> Task :capacitor-android:extractReleaseAnnotations
+> Task :capacitor-android:mergeReleaseConsumerProguardFiles
+> Task :capacitor-android:writeReleaseLintModelMetadata
+> Task :capacitor-android:mergeReleaseJavaResource
+> Task :capacitor-app:writeReleaseLintModelMetadata
+> Task :capacitor-android:syncReleaseLibJars
+> Task :capacitor-android:bundleReleaseLocalLintAar
+> Task :capacitor-community-admob:writeReleaseLintModelMetadata
+> Task :capacitor-share:writeReleaseLintModelMetadata
+> Task :capawesome-capacitor-app-update:writeReleaseLintModelMetadata
+> Task :capgo-native-purchases:writeReleaseLintModelMetadata
+> Task :capacitor-android:generateReleaseLintVitalModel
+> Task :capacitor-app:generateReleaseLintVitalModel
+> Task :capacitor-share:generateReleaseLintVitalModel
+> Task :capawesome-capacitor-app-update:generateReleaseLintVitalModel
+> Task :capgo-native-purchases:generateReleaseLintVitalModel
+> Task :app:parseReleaseIntegrityConfig
+> Task :app:validateSigningRelease
+> Task :capacitor-app:lintVitalAnalyzeRelease
+> Task :capacitor-share:lintVitalAnalyzeRelease
+> Task :capacitor-android:lintVitalAnalyzeRelease
+> Task :capawesome-capacitor-app-update:lintVitalAnalyzeRelease
+> Task :capacitor-community-admob:compileReleaseKotlin
+> Task :capgo-native-purchases:lintVitalAnalyzeRelease
+
+> Task :capacitor-community-admob:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :capacitor-community-admob:mergeReleaseGeneratedProguardFiles
+> Task :capacitor-community-admob:exportReleaseConsumerProguardFiles
+> Task :capacitor-community-admob:bundleLibCompileToJarRelease
+> Task :capacitor-community-admob:bundleLibRuntimeToJarRelease
+> Task :capacitor-community-admob:processReleaseJavaRes
+> Task :app:compileReleaseKotlin NO-SOURCE
+
+> Task :app:compileReleaseJavaWithJavac
+Note: /home/runner/work/star_patrol_play/star_patrol_play/aplikacja/android/app/src/main/java/pl/szyszkastudio/starpatrol/MainActivity.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:processReleaseJavaRes NO-SOURCE
+> Task :capacitor-community-admob:createFullJarRelease
+> Task :capacitor-community-admob:generateReleaseLintModel
+> Task :app:generateReleaseLintVitalReportModel
+> Task :capacitor-community-admob:mergeReleaseConsumerProguardFiles
+> Task :capacitor-community-admob:mergeReleaseJavaResource
+> Task :capacitor-community-admob:syncReleaseLibJars
+> Task :capacitor-community-admob:bundleReleaseLocalLintAar
+> Task :capacitor-community-admob:generateReleaseLintVitalModel
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :capacitor-community-admob:lintVitalAnalyzeRelease
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:buildReleasePreBundle
+> Task :app:compileReleaseArtProfile
+> Task :app:packageReleaseBundle
+> Task :app:signReleaseBundle
+> Task :app:produceReleaseBundleIdeListingFile
+> Task :app:createReleaseBundleListingFileRedirect
+> Task :app:bundleRelease
+
+[Incubating] Problems report is available at: file:///home/runner/work/star_patrol_play/star_patrol_play/aplikacja/android/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.2/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 2m 34s
+256 actionable tasks: 250 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.8.2/userguide/configuration_cache_enabling.html
