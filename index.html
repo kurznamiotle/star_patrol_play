@@ -102,7 +102,7 @@ html:is([lang=ja],[lang=ko],[lang=hi]) body *{font-weight:800!important}html[lan
 .sek h2{font-size:22px;margin-bottom:10px}
 .lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
 .lv button{aspect-ratio:1/1.2;border-radius:14px;background:var(--cream);color:var(--dark);font:400 25px/1 "Titan One",sans-serif;padding:0;display:grid;place-content:center;gap:5px;justify-items:center}
-.lv button.boss{background:var(--red);color:#fff}
+.lv button.boss{background:var(--red);color:#fff}.lv button.mini{background:#ffc94d}
 .lv button:disabled{background:#0000003d;color:#ffffff80;cursor:default}
 .st{display:flex;gap:2px}.st svg{width:14px;height:14px}
 </style>
@@ -270,9 +270,24 @@ html:is([lang=ja],[lang=ko],[lang=hi]) body *{font-weight:800!important}html[lan
 <p>Postępy</p><button class="sec" id="mKon">Kopia i przenoszenie</button>
 <button class="sec hide" id="mRodo">Zgody reklamowe</button>
 <p>Prywatność</p><button class="sec" id="mSta"></button><p style="font-size:14px;color:var(--mut);margin-top:-6px">Liczymy poziomy, czas gry i kraj, bez imienia. Wyłączenie kasuje te dane.</p>
-<p>Pomoc</p><button class="sec" id="mTut">Samouczek</button>
+<p>Pomoc</p><div class="row"><button class="sec" id="mTut">Samouczek</button><button class="sec" id="mNow">Co nowego</button></div>
 <p style="margin-top:auto;text-align:center"><a href="prywatnosc.html" style="color:var(--mut);font-size:15px;display:inline-block;padding:10px">Polityka prywatności</a></p>
 <p style="text-align:center;color:var(--mut);font-size:14px" id="ver"></p>
+</div>
+
+<div id="aktu" class="scr dim hide" style="justify-content:center;text-align:center">
+<img src="img/gracz.webp" alt="" style="height:150px;margin:0 auto 14px">
+<h2 style="text-align:center">Jest nowa wersja gry</h2>
+<p style="margin:12px 0 20px">Zaktualizuj grę, żeby lecieć dalej. Twoje postępy zostają.</p>
+<button class="big" id="akOk">Aktualizuj</button>
+<p id="akM" role="status" style="min-height:24px;margin-top:12px"></p>
+</div>
+
+<div id="nowosci" class="scr dim hide" style="justify-content:center"><style>#noL{list-style:none;margin:14px 0 20px;padding:0;display:grid;gap:9px}#noL li{background:var(--panel);border-radius:16px;padding:13px 15px 13px 44px;position:relative;line-height:1.35}#noL li::before{content:"";position:absolute;left:17px;top:18px;width:12px;height:12px;background:var(--mint);transform:rotate(45deg);border-radius:3px}</style>
+<h2 style="text-align:center">Co nowego</h2>
+<ul id="noL"></ul>
+<button class="big" id="noOk">Lecimy!</button>
+<p style="text-align:center;color:var(--mut);font-size:14px;margin-top:10px" id="noV"></p>
 </div>
 
 <div id="zgoda" class="scr dim hide" style="justify-content:center">
@@ -320,7 +335,7 @@ html:is([lang=ja],[lang=ko],[lang=hi]) body *{font-weight:800!important}html[lan
 </div>
 
 <script>
-const VER=23; /* taki sam numer w wersja.json */
+const VER=24; /* taki sam numer w wersja.json */
 const SIEC=9; /* zmieniaj tylko, gdy zmienia się język rozmowy telefonów we wspólnym locie: różne SIEC nie zagrają razem */
 const NAT=window.NATYW||null; /* most do Androida, tylko w aplikacji ze sklepu */
 /* ===== JĘZYKI ===== Teksty w kodzie są po polsku, tłumaczenia w jezyki/xx.js. Nowy język: dopisz go tutaj i dodaj plik (opis w README). Czego brakuje, pokaże się po angielsku. */
@@ -340,13 +355,14 @@ if(LANG!=='pl'){const w=document.createTreeWalker(document.body,NodeFilter.SHOW_
    Wpisz nazwę i plik PNG z przezroczystym tłem, np.  gracz:'img/gracz.png'
    Wrogowie i bossowie patrzą W DÓŁ, statek gracza W GÓRĘ. Brak wpisu = rysunek z kodu.
    Nazwy: gracz spodek osa kanonier skala odlamek mina krazownik boss1 boss2 boss3 boss4 */
-const IMAGES={};
+const IMAGES={};for(let i=1;i<9;i++)IMAGES['mini'+i]=1;
 for(const n of ['gracz','gracz1','gracz2','gracz3','gracz4','gracz5','gracz6','gracz7','spodek','osa','kanonier','skala','odlamek','mina','krazownik','boss1','boss2','boss3','boss4','boss5','boss6','boss7','boss8','boss9','boss10','boss11','boss12','boss13','boss14','boss15','boss16','boss17','boss18','boss19','boss20','boss21','boss22','boss23','boss24','krysztal','p_hp','p_star','p_bomb','rakieta','meduza','zolw','duch','ul','dron','snajper','dwojak','polowka','medyk','tarcznik','torpeda','jez','skrzyd1','skrzyd2','poc1','poc2','poc3','poc4','poc5','poc6','poc7','poc8','poc9','poc10','skrzyd3','skorka1','skorka2','skorka3','skorka4','skorka5','skorka6','skorka7','skorka8','skorka9','skorka10','dskin1','dskin2','dskin3','dskin4','dskin5','dskin6','dskin7','dskin8','dskin9','dskin10'])IMAGES[n]='img/'+n+'.webp';
 
 /* ===== PILOCI ===== imię wpisuje gracz; w zapisie i rankingu małymi literami, '+' jest zajęty na nazwy załóg */
 const NMAX=15,cleanN=t=>String(t==null?'':t).normalize('NFC').replace(/[^\p{L}\p{N}\u0900-\u0963 -]/gu,'').replace(/^[ -]+/,'').replace(/ {2,}/g,' ').slice(0,NMAX),pilK=t=>cleanN(t).trim().toLocaleLowerCase(LANG==='tr'?'tr':'en').replace(/\u0307/g,'');
 const nameOf=k=>pilK(k).replace(/(^|[ -])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase(LANG==='tr'?'tr':'en'))||'Pilot';
-const src=n=>'img/'+n+'.webp';
+const MIMG={mini1:'osa',mini2:'krazownik',mini3:'kanonier',mini4:'zolw',mini5:'ul',mini6:'jez',mini7:'duch',mini8:'tarcznik'};
+const src=n=>'img/'+(MIMG[n]||n)+'.webp';
 
 /* Numer wersji: przy każdej zmianie gry podnieś go tutaj i w wersja.json */
 
@@ -739,8 +755,8 @@ function musOn(){
 let BM=null,bmT=0;
 function wezB(){if(BM||bmT||!ac||!sv.mus)return;bmT=1;Promise.all([plik('boss'),plik('boss-mocniej')]).then(b=>{BM=b},()=>{setTimeout(()=>bmT=0,2e4)})}
 function muzB(){
- if(!mus)return;if(G&&(G.endless?G.w%8>4||G.boss||G.warn:G.n%SL===0))wezB();
- const B=G&&!G.done&&G.boss,st=B?B.hp<B.max*.3?'2':'1':G&&G.warn>0?'0':'';if(st===mus.st||B&&!BM)return;const t=ac.currentTime,ma=mus.st>'0',q=mus.b;mus.st=st;
+ if(!mus)return;if(G&&(G.endless?G.w%8>4||G.boss||G.warn:G.n%5===0))wezB();
+ const B=G&&!G.done&&G.boss,st=B?B.hp<B.max*.3&&!B.mini?'2':'1':G&&G.warn>0?'0':'';if(st===mus.st||B&&!BM)return;const t=ac.currentTime,ma=mus.st>'0',q=mus.b;mus.st=st;
  mus.tlo.gain.setTargetAtTime(st?st==='0'?.25:0:1,t,st?.15:.9);
  if(B){if(!ma){mus.b=BM.map((b,i)=>{const q=ac.createBufferSource(),g=ac.createGain();q.buffer=b;q.loop=true;q.loopStart=.2;q.loopEnd=.2+64*BEAT;g.gain.value=i?0:1.25;q.connect(g).connect(mus.cicho);q.start(t+.02,.2);return{q,g}})}mus.b[1].g.gain.setTargetAtTime(st==='2'?1.25:0,t,.12)}
  else if(q){mus.b=null;for(const x of q){x.g.gain.cancelScheduledValues(t);x.g.gain.setTargetAtTime(0,t,.12);x.q.stop(t+1)}}
@@ -771,7 +787,7 @@ function odglosy(){
 
 /* ===== RYSUNKI ===== */
 const OUT='#2a1030',SP={};
-const PIC={},BIG={osa:60,kanonier:64,mina:60,krazownik:88,meduza:62,zolw:78,duch:64,ul:108,dron:32,snajper:84,dwojak:58,polowka:44,medyk:62,tarcznik:76,torpeda:82,jez:64,boss1:185,boss2:190,boss3:186,boss4:222,boss5:206,boss6:202,boss7:182,boss8:216,boss9:222,boss10:214,boss11:200,boss12:206,boss13:196,boss14:216,boss15:216,boss16:232,boss17:205,boss18:228,boss19:205,boss20:212,boss21:224,boss22:226,boss23:214,boss24:236,poc1:34,poc2:38,poc3:32,poc4:26,poc5:36,poc6:36,poc7:32,poc8:27,poc9:31,poc10:38,krysztal:29,p_hp:42,p_star:42,p_bomb:42,rakieta:34}; /* wysokość obrazków w grze */
+const PIC={},BIG={mini1:118,mini2:120,mini3:118,mini4:124,mini5:128,mini6:122,mini7:120,mini8:126,osa:60,kanonier:64,mina:60,krazownik:88,meduza:62,zolw:78,duch:64,ul:108,dron:32,snajper:84,dwojak:58,polowka:44,medyk:62,tarcznik:76,torpeda:82,jez:64,boss1:185,boss2:190,boss3:186,boss4:222,boss5:206,boss6:202,boss7:182,boss8:216,boss9:222,boss10:214,boss11:200,boss12:206,boss13:196,boss14:216,boss15:216,boss16:232,boss17:205,boss18:228,boss19:205,boss20:212,boss21:224,boss22:226,boss23:214,boss24:236,poc1:34,poc2:38,poc3:32,poc4:26,poc5:36,poc6:36,poc7:32,poc8:27,poc9:31,poc10:38,krysztal:29,p_hp:42,p_star:42,p_bomb:42,rakieta:34}; /* wysokość obrazków w grze */
 /* rozpakowuje obrazek od razu, w rozmiarze ekranu; inaczej telefon robi to w locie i gra na chwilę przycina */
 async function gotowy(im,h){try{const H1=h?Math.min(im.height,Math.ceil(h*Math.max(K,JAK()?1.5:1.15)*1.1)):im.height;return await createImageBitmap(im,h&&H1<im.height?{resizeHeight:H1,resizeWidth:Math.round(im.width*H1/im.height),resizeQuality:'high'}:{})}catch(e){return im}}
 function loadPics(only){return Promise.all(Object.keys(IMAGES).filter(n=>!only||n.startsWith(only)).map(n=>new Promise(ok=>{const im=new Image();im.onload=()=>gotowy(im,BIG[n]).then(q=>{if(q!==im)q.id=n;PIC[n]=q;ok()});im.onerror=ok;im.src=src(n);setTimeout(ok,5000)})))}
@@ -840,6 +856,7 @@ function sprites(){
  mk('boss2',220,170,x=>{for(let i=0;i<10;i++){x.save();x.rotate(i*TAU/10);pa(x,'M-11-50 0-80 11-50z',lg(x,'#fff','#74c6d6',-80,-50),2.500);x.restore()}el(x,0,0,104,19,'#0000',0);x.lineWidth=11;x.strokeStyle=OUT;x.beginPath();x.ellipse(0,0,98,20,-.18,0,TAU);x.stroke();x.lineWidth=6;x.strokeStyle='#d9fff6';x.stroke();el(x,0,0,55,55,rg(x,'#e8ffff','#2a7f96',0,0,57),3);eye(x,0,4,31,'#7fe3cf');x.save();x.beginPath();x.rect(-110,4,220,40);x.clip();x.lineWidth=11;x.strokeStyle=OUT;x.beginPath();x.ellipse(0,0,98,20,-.18,.25,Math.PI-.25);x.stroke();x.lineWidth=6;x.strokeStyle='#fff';x.stroke();x.restore()});
  mk('boss3',220,170,x=>{pa(x,'M-17-10H17V78H-17z',lg(x,'#c9c4da','#4c4560',-10,78),3);mir(x,()=>{pa(x,'M44-66 100-56 104 6 90 34 44 22z',lg(x,'#ffb070','#7f2f1c',-66,34),3);pa(x,'M70 30h12v24h-12z','#6b6480',2.500);el(x,76,-18,10,10,'#ffd45e',2.500)});pa(x,'M-56-60H56V18L34 34H-34L-56 18z',lg(x,'#ffc98f','#96391f',-60,34),3);pa(x,'M-46-24H46V0Q0 16-46 0z','#2a1030',0);mir(x,()=>eye(x,20,-11,11,'#ff6f7d'));for(let i=-2;i<3;i++)el(x,i*20,-47,4,4,'#fff0d2',2)});
  mk('boss4',230,210,x=>{for(let i=0;i<14;i++){x.save();x.rotate(i*TAU/14);pa(x,i%2?'M-10-60 0-100 10-60z':'M-8-60 0-82 8-60z',lg(x,'#e8ff9a','#5d9a35',-100,-60),2.500);x.restore()}el(x,0,0,66,66,rg(x,'#42604a','#050b07',0,0,68),3.500);x.lineWidth=3;x.strokeStyle='#c8f27a';x.beginPath();x.arc(0,0,56,.6,2.500);x.stroke();mir(x,()=>{pa(x,'M10-14 42-26 36 0 16 2z','#e8ff9a',2.500);el(x,27,-9,4,7,OUT,0)});pa(x,'M-32 24 -20 18-10 26 0 19 10 26 20 18 32 24 18 40H-18z','#e8ff9a',2.500)});
+ for(let i=1;i<9;i++){const q=SP[MIMG['mini'+i]];mk('mini'+i,130,130,x=>x.drawImage(q.c,-55,-55*q.h/q.w,110,110*q.h/q.w))}
  const bullet=([a,b],nm,i)=>mk(nm,26,44,x=>{const w=3.600+i*.6;x.save();x.scale(1,1.800);const l=x.createRadialGradient(0,0,1,0,0,12);l.addColorStop(0,b+'cc');l.addColorStop(1,b+'00');x.fillStyle=l;x.fillRect(-13,-13,26,26);x.restore();el(x,0,0,w,14,b,0);el(x,0,-1,w*.6,11,a,0);el(x,0,-3,w*.35,7,'#fff',0)});
  PAINT.shot.forEach((q,i)=>{if(q.b)bullet([q.a,q.b],'kulaP'+i,2.500)});bullet(['#e2ffe9','#2bd46a'],'kulaW',0);
  [['#fff0d2','#ff9a4d'],['#d9fff6','#2fd3b8'],['#fff7c2','#ffb52e'],['#f3d9ff','#a45cff'],['#ffffff','#4fa8ff']].forEach(([a,b],i)=>mk('kula'+i,26,44,x=>{const w=3.600+i*.6;x.save();x.scale(1,1.800);const l=x.createRadialGradient(0,0,1,0,0,12);l.addColorStop(0,b+'cc');l.addColorStop(1,b+'00');x.fillStyle=l;x.fillRect(-13,-13,26,26);x.restore();el(x,0,0,w,14,b,0);el(x,0,-1,w*.6,11,a,0);el(x,0,-3,w*.35,7,'#fff',0)}));
@@ -863,7 +880,7 @@ const whites={};
 function white(n){const s=SP[n];if(whites[n]?.src===s.c)return whites[n].c;const c=plotno(s.c.width,s.c.height),x=c.getContext('2d');x.drawImage(s.c,0,0);x.globalCompositeOperation='source-atop';x.fillStyle=n.endsWith('~3')?'#ffffff38':'#fff8';x.fillRect(0,0,c.width,c.height);const q=utrwal(c);whites[n]={c:q,src:s.c};return q}
 /* przed lotem rysuje raz wszystko, co się w nim pojawi, żeby pierwszy wróg danego rodzaju nie przycinał gry (zaraz zasłoni to tło) */
 function rozgrzej(){
- const L=Object.keys(EN).map(k=>look(k));if(!G.endless&&G.n%SL===0)L.push(look('boss'+(bossS()+1)));
+ const L=Object.keys(EN).map(k=>look(k));if(!G.endless&&G.n%SL===0)L.push(look('boss'+(bossS()+1)));if(miniN())L.push(look('mini'+miniN()));
  for(const n of L)if(SP[n]){spr(n,200,H/2);spr(n,200,H/2,.1,1,1)}
  for(const n of['krysztal','p_hp','p_star','p_bomb','zla','rakieta','poc1','poc2','poc3','poc4','poc5','poc6','poc7','poc8','poc9','poc10','chmura','kula0','kula1','kula2','kula3','kula4','kulaW'])if(SP[n])spr(n,200,H/2,.1)}
 function spr(n,x,y,a=0,s=1,fl){const o=SP[n],im=fl?white(n):o.c;if(a){g.save();g.translate(x,y);g.rotate(a);g.drawImage(im,-o.w*s/2,-o.h*s/2,o.w*s,o.h*s);g.restore()}else g.drawImage(im,x-o.w*s/2,y-o.h*s/2,o.w*s,o.h*s)}
@@ -956,10 +973,11 @@ function tutEnd(){sv.tut=1;sv.cry+=G.cry;save();if(sv.unl>1)menu();else start(1)
 function tutDraw(){const q=TU&&TU.i===0&&TUR[TU.k];if(!q)return;const y=q[1]*H;g.strokeStyle='#ffd45e';g.lineWidth=5;g.globalAlpha=.65+.35*Math.sin(clock*6);g.beginPath();g.arc(q[0],y,34+Math.sin(clock*4)*4,0,TAU);g.stroke();g.globalAlpha=.18;g.fillStyle='#ffd45e';g.fill();g.globalAlpha=1}
 $('tSkip').onclick=()=>{if(G&&G.tut)tutEnd()};
 function start(n,endless,sk){
+ if(aktW&&!CO)return menu(); /* czeka obowiązkowa aktualizacja */
  TU=null;for(const k of['tut','tSkip'])$(k).classList.add('hide');$('bBomb').classList.remove('puls');
  const u=sv.up;tryP=null;audio();back(sk!==undefined?sk:endless?R(secOf(cur())+1)|0:secOf(n));drawPlayer(u.gun);
  const gal=endless||CO?0:sv.ng.g;G={n,gal,endless,q:rng(n*977+gal*50021+(endless?Date.now()%9999:0)),t:0,w:0,waves:endless?1e9:gal?32:6+Math.round(Math.min(n,46)*.15)+(n>DAL?3:0),next:1.8,qe:[],en:[],b:[],eb:[],mi:[],it:[],fx:[],tx:[],bm:[],hp:3+u.hp+SH().hp,max:3+u.hp+SH().hp,shd:u.shd,shT:0,inv:1.500,fire:0,mT:1,bomb:1+u.bmb,star:0,cry:0,kills:0,made:0,hits:0,since:0,boss:null,done:0,shake:0,warn:0,score:0,wg:Array.from({length:sv.wing.n},(_,i)=>({s:i?-1:1,x:200,y:H+80,f:.3*i})),wT:0,sc:0,lod:0,zim:0};TYP=0;
- if(lustro())for(const k in EN)look(k);if(lustro()&&!endless&&n%SL===0)look('boss'+(bossS()+1));P.x=200;P.y=H+60;G.intro=1;mode='play';ts=1;touch=null;show(null);hudB();rozgrzej();stLot();
+ if(lustro())for(const k in EN)look(k);if(lustro()&&!endless&&n%SL===0)look('boss'+(bossS()+1));if(lustro()&&miniN())look('mini'+miniN());P.x=200;P.y=H+60;G.intro=1;mode='play';ts=1;touch=null;show(null);hudB();rozgrzej();stLot();
  const nw=!endless&&!gal&&(NOWI.find(x=>x[0]===n)||NOWP.find(x=>x[0]===n));if(nw){banner(nw[2]+'!',nw[3]);ban.t=4}else banner(CO?TX('Lecimy razem!'):endless?TX('Lot bez końca'):TX('Poziom {0}',n),gal?TX('Galaktyka {0}',gal+1)+': '+SEK[sek].n:SEK[sek].n);
 }
 let ban=null;function banner(a,b){ban={a,b,t:2.6};if(CO&&CO.host&&G&&G.w)all({t:'bn',a:naKlucz(a),b:naKlucz(b)})}
@@ -975,6 +993,28 @@ const bossI=()=>G.endless?((G.w/8|0)-1)%(sv.unl>320?clamp((sv.unl-321)/SL|0,0,8)
 const BHP=[220,800,1600,3300,5000,4400,7500,12500,9500,11000,12500,14500,17000,19500,22500,27000,42000,44000,33000,52000,48000,34000,42000,66000,52000,57000,42000,68000,74000,54000,43000,105000,72000,31000,76000,60000,80000,72000,84000,120000,82000,35000,86000,70000,92000,84000,96000,140000],BHPE=[220,800,1600,3300,5000,6300,8800,12500,11500,11500,12000,12000,12500,12500,9500,15000,13500,12500,13500,12000,14000,13500,14500,18000];
 const BHPG=[52000,46000,48000,50000,50000,52000,52000,60000,42000,44000,40000,52000,50000,38000,42000,66000,50000,25000,52000,44000,54000,50000,56000,72000]; /* bossowie w następnych galaktykach */
 function addBoss(){const i=bossI(),D=TR,hp=(G.endless?BHPE[i]:G.gal?BHPG[i]*(1+sek*.012):BHP[sek])*D.hp*(G.endless?1+G.w*.03:1)*hpM();G.boss={id:nid(),k:'boss'+(i+1),i,x:200,bx:200,y:-120,hp,max:hp,t:0,r:62,fl:0,cd:2,ph:0,a:0,sa:0,isB:1};G.en.push(G.boss);G.made++}
+/* ===== MINI BOSSOWIE ===== w połowie każdego sektora (poziomy 5, 15, 25...). Osiem rodzajów po kolei; st to runda: co 8 sektorów wracają z mocniejszym atakiem. */
+const MINB=[TX('Królowa Os'),TX('Okręt Flagowy'),TX('Wielki Kanonier'),TX('Pancerny Żółw'),TX('Matka Roju'),TX('Kolczasty Kolos'),TX('Upiór'),TX('Generał Tarcz')],miniN=()=>G&&!G.endless&&G.n%SL===5?sek%8+1:0;
+function addMini(){const j=miniN(),hp=(G.gal?BHPG[bossS()]*(1+sek*.012):BHP[sek])*(sek?.3:.5)*(j===1&&sek?.7:1)*TR.hp*hpM();G.boss={id:nid(),k:'mini'+j,mini:j,i:-1,x:200,bx:200,y:-90,hp,max:hp,t:0,r:46,fl:0,cd:1.5,ph:0,a:0,sa:0,isB:1};G.en.push(G.boss);G.made++}
+function miniAI(e,dt,sh){
+ const P=tgt(e),j=e.mini,st=Math.min(5,(sek>>3)+(G.gal?3:0)),t=e.t,zly=e.hp<e.max*(st?.6:.4);
+ const Y=[0,188,190,200,195,190,200,188,195][j],A=[0,125,70,95,60,80,100,0,85][j],F=[0,1.15,.5,.75,.45,.6,.8,1,.65][j];
+ let y=Y;if(j===1&&t>3){const q=(t%5)-3.6;if(q>0&&q<1.4)y=Y+Math.sin(q/1.4*Math.PI)*H*.24} /* osa pikuje */
+ e.y+=(y-e.y)*dt*(j===1?5:1.6);
+ if(j===7){const c=t%3.4;e.al=c<2.5?1:c<2.8?1-(c-2.5)/.3:c<3.1?0:(c-3.1)/.3;if(c>=2.8&&c<3.1&&!e.jump){e.jump=1;const o=e.ox||0;do e.ox=R(-125,125);while(Math.abs(e.ox-o)<80)}if(c<1)e.jump=0;e.x=200+(e.ox||0)}else e.x=200+Math.sin(t*F)*A;
+ if(j===6)e.a+=dt*(zly?2.4:1.3);if(j===1)e.a=-Math.cos(t*F)*.28;
+ if(t<1.6||e.al<1)return;e.cd-=dt;if(e.cd>0)return;
+ const n=e.ph++,a=aim(e),fan=(N,sp,v,d=34)=>{for(let i=0;i<N;i++)shot(e.x,e.y+d,a+(i-(N-1)/2)*sp,v)},ring=(N,v,o)=>{for(let i=0;i<N;i++)shot(e.x,e.y,o+i*TAU/N,v)},M=Math.min(3,st);
+ if(j===1){if(n%5===4&&G.en.length<7){for(const q of[-60,60])add('osa',clamp(e.x+q,30,370),{y:e.y,free:1});e.cd=1.5}else{if(st>2)TYP=1;fan(zly?4+(M>1):3,.2,165);e.cd=.95}}
+ if(j===2){const k=n%12;if(k<8){for(const q of[-46,46])shot(e.x+q,e.y+38,Math.PI/2+Math.sin(n*.55)*.5*(q<0?1:-1),170);if(zly&&k%2)shot(e.x,e.y+40,a,190);e.cd=.28}else if(k===8){if(st>0)TYP=2;fan(st>2?3:2,.7,150);e.cd=1.1}else{e.ph+=2;e.cd=.9}}
+ if(j===3){if(n%4<3){if(st>1&&n%4===2)TYP=5;fan(1,0,215);if(zly)fan(2,.34,165);e.cd=.34}else{fan(5+M,.2,140);e.cd=1.5}}
+ if(j===4){if(n%3===2){if(st>1)TYP=3;fan(st>1?2:3,.5,130);e.cd=1.4}else{ring(zly?13+M:10+M,98,n*.31);e.cd=1.15}}
+ if(j===5){if(n%4===0&&G.en.length<8){for(const q of[-55,0,55])add('dron',clamp(e.x+q,30,370),{y:e.y+20,free:1});e.cd=1.3}else{if(st>2)TYP=9;fan(zly?5:3,.3,145);e.cd=1}}
+ if(j===6){if(st>0||zly)TYP=1;ring(8+M,120,e.a);e.cd=zly?.75:1.05;if(n%5===4)e.cd+=.8}
+ if(j===7){if(st>1&&n%3===1)TYP=7;fan(zly?5:3,.22,175);e.cd=.62}
+ if(j===8){if(n%5===4){laser(clamp(P.x+(P.x<200?-70:70),40,360),P.x<200?1:-1);e.cd=1.6}else{if(st>2)TYP=4;for(const q of[-48,48])shot(e.x+q,e.y+30,Math.atan2(P.y-e.y-30,P.x-e.x-q),170);if(zly)fan(3,.4,140);e.cd=.8}}
+ TYP=0;e.cd*=sh/.55*(1-st*.04)*(.62+.38/(1+sek*.15)); /* sh maleje z poziomem; 0,55 to jego zwykła wartość na początku */
+}
 /* ===== POCISKI WROGÓW ===== k: 0 kulka, 1 kolec, 2 rakieta, 3 gaz (11 chmura), 4 sierp, 5 kula ognia, 6 lód, 7 prąd, 8 piłka, 9 zarodnik, 10 odłamek lustra.
    TYP ustawia się przed shot() i zeruje zaraz po nim. */
 let TYP=0;
@@ -1003,6 +1043,9 @@ function oberwij(b){if(b.k!==11)b.dead=1;if(b.k===6){G.lod=1.3;snd('lod');G.tx.p
 function rysP(){for(const b of G.eb)if(b.k===11){const al=Math.min(1,b.t*5+.2,far()?1:(2.2-b.t)*3+.05),z=far()?1:Math.min(1,.45+b.t*2.2);g.globalAlpha=al*.85;spr('chmura',b.x,b.y,Math.sin(clock*1.6+b.id)*.12,z*(1+Math.sin(clock*4+b.id)*.04));g.globalAlpha=al*.8;for(let i=0;i<3;i++){const q=(clock*.55+i/3+b.id*.13)%1;g.fillStyle='#eaff9a';g.beginPath();g.arc(b.x+Math.sin(i*2.4+b.id)*20,b.y+12-q*38,3.4*(1-q),0,TAU);g.fill()}g.globalAlpha=1}
  for(const b of G.eb){const k=b.k;if(k===11)continue;if(b.id<0){g.fillStyle='#fff';g.strokeStyle='#b14dff';g.lineWidth=5;g.beginPath();g.arc(b.x,b.y,8.500,0,TAU);g.fill();g.stroke()}
   else if(!k)spr('zla',b.x,b.y);else{if(k>1&&!LQ){g.globalAlpha=.5;const c=k===2||k===5?GL.o:k===6||k===7?GL.v:k===3?GL.w:GL.r;g.drawImage(c,b.x-24,b.y-24,48,48);g.globalAlpha=1}spr('poc'+k,b.x,b.y,k===8||k===10?clock*(k===8?4:7)+b.id:k===7||k===9?clock*2+b.id:Math.atan2(b.vy,b.vx)-Math.PI/2,1)}}}
+function korona(e){ /* złota obwódka i korona odróżniają mini bossa od zwykłego wroga */
+ g.globalAlpha=(e.al??1)*(.6+.25*Math.sin(clock*4));if(!LQ)g.drawImage(GL.o,e.x-105,e.y-105,210,210);g.globalAlpha=(e.al??1);g.strokeStyle='#ffd45e';g.lineWidth=3;g.setLineDash([14,9]);g.lineDashOffset=-clock*28;g.beginPath();g.arc(e.x,e.y,72,0,TAU);g.stroke();g.setLineDash([]);
+ g.fillStyle='#ffd45e';g.strokeStyle=OUT;g.lineWidth=3;g.lineJoin='round';g.beginPath();const x=e.x,y=e.y-74;g.moveTo(x-20,y+8);g.lineTo(x-23,y-13);g.lineTo(x-10,y-3);g.lineTo(x,y-19);g.lineTo(x+10,y-3);g.lineTo(x+23,y-13);g.lineTo(x+20,y+8);g.closePath();g.fill();g.stroke();g.globalAlpha=1}
 /* laser: czerwona linia ze strzałkami pokazuje, dokąd pójdzie, potem promień przesuwa się w tę stronę */
 const laser=(x,z)=>G.bm.push({id:nid(),x,w:26,t:0,lz:z,vx:z*95});
 function rysL(b){if(b.t<1){g.globalAlpha=.35+.25*Math.sin(b.t*26);g.fillStyle='#ff3b5f';g.fillRect(b.x-2,0,4,H);g.globalAlpha=.85;g.strokeStyle='#ff8a9e';g.lineWidth=5;g.lineCap='round';for(let y=H*.35;y<H;y+=H*.16){const x=b.x+b.lz*(16+(b.t*40)%18);g.beginPath();g.moveTo(x,y-9);g.lineTo(x+b.lz*9,y);g.lineTo(x,y+9);g.stroke()}}
@@ -1023,7 +1066,8 @@ function drop(k,x,y){G.it.push({id:nid(),k,x,y,vx:R(-50,50),vy:R(-70,10),t:0})}
 const R0=()=>R(-22,22);
 function kill(e){
  if(e.isB&&e.i===14&&!e.od){e.od=1;e.hp=e.max*.45;e.cd=2;e.ph=0;G.eb=[];G.shake=1;snd('wybD');buzz(200);for(let i=0;i<6;i++)boom(e.x+R(-70,70),e.y+R(-60,60),R(30,60));snd('alarm',{za:.4});banner(TX('Feniks się odradza!'),TX('To jeszcze nie koniec'));return}
- e.dead=1;G.kills++;G.since++;boom(e.x,e.y,e.r);snd(e.isB?'final':wybuch(e));
+ e.dead=1;G.kills++;G.since++;boom(e.x,e.y,e.r);snd(e.mini?'bomba':e.isB?'final':wybuch(e));
+ if(e.mini){G.boss=null;G.bm=[];G.eb=[];G.shake=.8;buzz(120);for(let i=0;i<14+(sek>>1);i++)drop('krysztal',e.x+R(-45,45),e.y+R(-30,30));for(let i=0;i<4;i++)boom(e.x+R(-50,50),e.y+R(-40,40),R(20,42));for(const q of[...G.en])if(q.free&&!q.dead)kill(q);return}
  if(e.isB){G.boss=null;G.bm=[];ev('boss');G.eb=[];G.shake=1;buzz(200);for(let i=0;i<26+Math.min(e.i,12)*8;i++)drop('krysztal',e.x+R(-60,60),e.y+R(-40,40));for(let i=0;i<7;i++)boom(e.x+R(-80,80),e.y+R(-60,60),R(25,60));if(G.endless)for(let i=0;i<crewN();i++)drop('p_hp',e.x,e.y);return}
  if(e.lont){G.kills--;return}
  if(!MINI[e.k]&&!e.free)furia(); /* rozbrojona bomba Kuglarza */
@@ -1114,14 +1158,15 @@ function step(dt){
   for(const q of G.qe)if((q[2]-=dt)<=0){add(q[0],q[1],q[3]);q.x=1}G.qe=G.qe.filter(q=>!q.x);
   if(!G.boss&&!G.warn){G.next-=dt;if(!G.en.length&&!G.qe.length)G.next=Math.min(G.next,.7);
    if(G.next<=0&&G.w<G.waves){G.w++;if(G.endless&&G.w%8===0){G.warn=2.500}else{G.qe.push(...wave(lvl(),G.q));if(CO)for(let i=1;i<crewN();i++)if(G.q()<.35)G.qe.push(...wave(lvl(),G.q).map(q=>(q[2]+=1.200*i,q)));if(!G.endless&&gn()>DAL&&G.q()<.55+moc()*.45)G.qe.push(...wave(lvl(),G.q).map(q=>(q[2]+=1.500,q)));if(G.endless){if(G.w>HARD&&G.q()<Math.min(.6,(G.w-HARD)/80))G.qe.push(...wave(lvl(),G.q).map(q=>(q[2]+=1.800,q)));if(G.w===HARD)banner(TX('Teraz na poważnie!'),TX('Wrogowie są coraz silniejsi'))}}G.next=6.500-Math.min(2.800,lvl()*.14)-(!G.endless&&G.n>DAL?.7+moc()*.5:0)}
-   else if(G.w>=G.waves&&!G.en.length&&!G.qe.length){if(!G.endless&&G.n%SL===0&&!G.bossed){G.warn=2.500}else{G.done=1;G.dT=0;G.eb=[];if(G.bossed)snd('wygranaB',{za:1.3});else snd('wygrana');banner(TX('Czysto!'),'')}}}
-  if(G.warn){if(G.warn===2.500){mechanik();snd('alarm');banner(TX('Uwaga, boss!'),lustro()?TX('Anty-{0}',BOSS[bossI()]):BOSS[bossI()])}G.warn-=dt;if(G.warn<=0){G.warn=0;G.bossed=1;addBoss()}}
+   else if(G.w>=G.waves&&!G.en.length&&!G.qe.length){if(!G.endless&&(G.n%SL===0||miniN())&&!G.bossed){G.warn=miniN()?1.9:2.500}else{G.done=1;G.dT=0;G.eb=[];if(G.bossed&&!miniN())snd('wygranaB',{za:1.3});else snd('wygrana',{za:G.bossed?.8:0});banner(TX('Czysto!'),'')}}}
+  if(G.warn&&miniN()){if(G.warn===1.9){snd('alarm',{v:.6});banner(TX('Mini boss!'),lustro()?TX('Anty-{0}',MINB[miniN()-1]):MINB[miniN()-1])}G.warn-=dt;if(G.warn<=0){G.warn=0;G.bossed=1;addMini()}}
+  else if(G.warn){if(G.warn===2.500){mechanik();snd('alarm');banner(TX('Uwaga, boss!'),lustro()?TX('Anty-{0}',BOSS[bossI()]):BOSS[bossI()])}G.warn-=dt;if(G.warn<=0){G.warn=0;G.bossed=1;addBoss()}}
  }
  /* wrogowie */
  const sh=TR.sh*Math.max(.55,1.08-lvl()*.025)*(1-moc()*.3-m2()*.07);
  for(const e of G.en){
   e.t+=dt;e.fl-=dt;
-  if(e.isB){bossAI(e,dt,sh)}else{const d=EN[e.k],v=d.v*e.sp*(1+Math.min(lvl(),25)*.012);
+  if(e.mini)miniAI(e,dt,sh);else if(e.isB){bossAI(e,dt,sh)}else{const d=EN[e.k],v=d.v*e.sp*(1+Math.min(lvl(),25)*.012);
    if(d.m==='sin'){e.y+=v*dt;e.x=e.bx+Math.sin(e.t*2.200)*e.amp}
    else if(d.m==='swoop'){e.y+=v*dt;e.x=e.bx+Math.sin(e.t*1.7+e.ph)*e.amp;e.a=-Math.cos(e.t*1.7+e.ph)*e.amp*.0034 /* przechył z prędkości skrętu, nie z długości klatki */}
    else if(d.m==='fall'){e.y+=v*dt;e.x+=e.vx*dt;e.a+=dt*(e.vx>0?1:-1)}
@@ -1297,7 +1342,7 @@ function draw(dt){
  if(CO){g.globalAlpha=.3;let j=0;for(const b of G.b)if(b.o&&!(LQ&&j++%2))b.w?spr('kulaW',b.x,b.y,Math.atan2(b.vx,b.vy),.6):spr(b.o.kula,b.x,b.y,0,.85);for(const m of G.mi)if(m.o)spr('rakieta',m.x,m.y,m.a+Math.PI/2,.8);g.globalAlpha=1}
  g.globalAlpha=WLAS;for(const b of G.b)if(!b.o)b.w?spr('kulaW',b.x,b.y,Math.atan2(b.vx,b.vy),.7):spr(shotN(b),b.x,b.y,0,b.kr?1.25:1);g.globalAlpha=1;for(const m of G.mi)if(!m.o)spr('rakieta',m.x,m.y,m.a+Math.PI/2);
  if(G.boss&&G.boss.odb>0&&!far()){g.globalAlpha=.55*Math.min(1,G.boss.odb*2);g.drawImage(GL.v,400-P.x-60,70,120,120);spr('gracz',400-P.x,130,Math.PI);g.globalAlpha=1}
- for(const e of G.en){if(e.k==='duch'){g.globalAlpha=.4*(e.al??1);g.drawImage(GL.m,e.x-55,e.y-50,110,100);g.globalAlpha=1}if(e.el){g.globalAlpha=.75+.25*Math.sin(clock*5);if(!LQ)g.drawImage(GL.o,e.x-e.r*2.200,e.y-e.r*2.200,e.r*4.400,e.r*4.400);g.strokeStyle='#ffd45e';g.lineWidth=3;g.setLineDash([9,6]);g.lineDashOffset=-clock*30;g.beginPath();g.arc(e.x,e.y,e.r+11,0,TAU);g.stroke();g.setLineDash([]);g.globalAlpha=1}if(e.w)znak(e);if(e.al<1)g.globalAlpha=e.al;spr(look(e.k),e.x,e.y,e.a||0,1,e.fl>0);g.globalAlpha=1;if(!e.isB&&e.max>9&&e.hp<e.max){g.fillStyle='#0007';g.fillRect(e.x-20,e.y-e.r-12,40,5);g.fillStyle='#ffd45e';g.fillRect(e.x-20,e.y-e.r-12,40*e.hp/e.max,5)}}
+ for(const e of G.en){if(e.k==='duch'){g.globalAlpha=.4*(e.al??1);g.drawImage(GL.m,e.x-55,e.y-50,110,100);g.globalAlpha=1}if(e.el){g.globalAlpha=.75+.25*Math.sin(clock*5);if(!LQ)g.drawImage(GL.o,e.x-e.r*2.200,e.y-e.r*2.200,e.r*4.400,e.r*4.400);g.strokeStyle='#ffd45e';g.lineWidth=3;g.setLineDash([9,6]);g.lineDashOffset=-clock*30;g.beginPath();g.arc(e.x,e.y,e.r+11,0,TAU);g.stroke();g.setLineDash([]);g.globalAlpha=1}if(e.mini)korona(e);if(e.w)znak(e);if(e.al<1)g.globalAlpha=e.al;spr(look(e.k),e.x,e.y,e.a||0,1,e.fl>0);g.globalAlpha=1;if(!e.isB&&e.max>9&&e.hp<e.max){g.fillStyle='#0007';g.fillRect(e.x-20,e.y-e.r-12,40,5);g.fillStyle='#ffd45e';g.fillRect(e.x-20,e.y-e.r-12,40*e.hp/e.max,5)}}
  if(CO)drawCrew();
  if(G.done!==-1&&!G.down&&(G.inv<=0||G.intro||G.done||Math.sin(G.t*32)>-.3)){ship(P.x,P.y,SC(),clock,clamp(P.vx*.0009,-.28,.28));for(const w of G.wg)spr('skrzyd',w.x,w.y+Math.sin(clock*4+w.s)*2,0,SC());
   if(G.shd>0){g.strokeStyle='#7fe3cf';g.lineWidth=1.500+G.shd;g.globalAlpha=.75;g.beginPath();g.arc(P.x,P.y,46*SC(),0,TAU);g.stroke();g.globalAlpha=1}
@@ -1638,9 +1683,9 @@ const endOk=()=>sv.endl||sv.unl>SL;
 const wNext=q=>sv.wing[q.k]<q.c.length&&(q.k==='n'||sv.wing.n>0);
 const ZLO='<svg class="gem" viewBox="0 0 17 23"><path fill="#ffc62e" d="M8.500 0 17 8v7l-8.500 8L0 15V8z"/><path fill="#fff3b8" d="M8.500 0v12L0 8z"/></svg>';
 const canBuy=()=>WING.some(q=>wNext(q)&&sv.cry>=q.c[sv.wing[q.k]])||UPS.some(u=>sv.up[u.k]<mx(u)&&sv.cry>=COST[sv.up[u.k]]);
-function show(id){for(const s of['menu','map','hangar','tryby','settings','pilot','ranking','end','pause','coop','konto','sklep','kokpit','zgoda'])$(s).classList.toggle('hide',s!==id);$('hud').classList.toggle('hide',id!==null)}
+function show(id){for(const s of['menu','map','hangar','tryby','settings','pilot','ranking','end','pause','coop','konto','sklep','kokpit','zgoda','aktu','nowosci'])$(s).classList.toggle('hide',s!==id);$('hud').classList.toggle('hide',id!==null)}
 function menu(){
- mode='menu';G=null;ban=null;tryP=null;back(secOf(cur()));planet.x=310;planet.y=H*.3;planet.r=105;drawPlayer(sv.up.gun);if(CO)return lobby(1);show(stPyt()?'zgoda':'menu');checkVer();reklamaInit();
+ mode='menu';G=null;ban=null;tryP=null;back(secOf(cur()));planet.x=310;planet.y=H*.3;planet.r=105;drawPlayer(sv.up.gun);if(CO)return lobby(1);if(aktW){show('aktu');return}if(stPyt())show('zgoda');else if(nowPok())nowS();else show('menu');aktSpr();checkVer();reklamaInit();
  $('menuSub').textContent=sv.ng.g?TX('Galaktyka {0}',sv.ng.g+1)+': '+SEK[secOf(cur())].n:sv.unl>LAST?TX('Wszystkie sektory oczyszczone!'):SEK[secOf(cur())].n;
  $('mPlay').textContent=TX('Leć! Poziom {0}',cur());$('mHan').classList.toggle('dot',canBuy());$('mKok').classList.toggle('dot',wolneP()>0);
  const m=mission(),M=MIS[m.i];$('mis').innerHTML=`<img src="${src(M[3])}" alt=""><b>${m.ok?TX('Misja wykonana!'):M[2]}</b>${m.ok?`<small>${TX('Nowa jutro')}</small>`:`<span class="cash">${GEM}${prize()}</span>`}<div class="pr" style="grid-column:2"><i style="width:${m.p/M[1]*100}%"></i></div><small>${m.ok&&sv.str>1?TX('{0}. dzień z rzędu',sv.str):m.p+' / '+M[1]}</small>`;
@@ -1660,7 +1705,7 @@ function settings(){
 function sndT(){for(const[k,n,v]of[['Snd','Dźwięki: ',sv.snd],['Mus','Muzyka: ',sv.mus],['Wib','Wibracje: ',sv.wib!==false]])for(const m of'mp')$(m+k).textContent=TX(n+(v?'tak':'nie'))}
 function mapS(){
  const gM=gMax();$('mapG').classList.toggle('hide',!gM);$('mapG').innerHTML=Array.from({length:gM+1},(_,g)=>`<button data-g="${g}" aria-pressed="${g===sv.ng.g}">${TX('Galaktyka {0}',g+1)}</button>`).join('');const U=gUnl(),ST=gStars();
- $('mapL').innerHTML=SEK.slice(0,8*Math.min(6,Math.ceil(U/HALF))).map((s,i)=>`${i&&i%8===0?`<h2 class="mirH">${['',TX('Wymiar lustrzany'),TX('Daleki kosmos'),TX('Odbicie otchłani'),TX('Zaginione światy'),TX('Ostatnie odbicie')][i/8]}</h2>`:''}<div class="sek" style="background:${s.c[1]}"><h2>${s.n}</h2><div class="lv">${Array.from({length:SL},(_,j)=>{const n=i*SL+j+1,o=n<=U;return`<button data-l="${n}" class="${j===SL-1&&o?'boss':''}" ${o?'':'disabled'} aria-label="${TX('Poziom {0}',n)}">${n}${o?`<span class="st">${[1,2,3].map(k=>STAR((ST[n]||0)>=k)).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('')+(U>400||sv.ng.g?'':`<p style="text-align:center;padding:8px 0 14px">${U>320?TX('Za 400. poziomem czeka Ostatnie odbicie.'):U>240?TX('Za 320. poziomem czekają Zaginione światy.'):U>DAL?TX('Za 240. poziomem czeka Odbicie otchłani.'):U>HALF?TX('Za 160. poziomem czeka Daleki kosmos.'):TX('Za 80. poziomem czeka Wymiar lustrzany.')}</p>`);show('map');$('mapL').querySelectorAll('.sek')[secOf(cur())].scrollIntoView();
+ $('mapL').innerHTML=SEK.slice(0,8*Math.min(6,Math.ceil(U/HALF))).map((s,i)=>`${i&&i%8===0?`<h2 class="mirH">${['',TX('Wymiar lustrzany'),TX('Daleki kosmos'),TX('Odbicie otchłani'),TX('Zaginione światy'),TX('Ostatnie odbicie')][i/8]}</h2>`:''}<div class="sek" style="background:${s.c[1]}"><h2>${s.n}</h2><div class="lv">${Array.from({length:SL},(_,j)=>{const n=i*SL+j+1,o=n<=U;return`<button data-l="${n}" class="${o?j===SL-1?'boss':j===4?'mini':'':''}" ${o?'':'disabled'} aria-label="${TX('Poziom {0}',n)}">${n}${o?`<span class="st">${[1,2,3].map(k=>STAR((ST[n]||0)>=k)).join('')}</span>`:''}</button>`}).join('')}</div></div>`).join('')+(U>400||sv.ng.g?'':`<p style="text-align:center;padding:8px 0 14px">${U>320?TX('Za 400. poziomem czeka Ostatnie odbicie.'):U>240?TX('Za 320. poziomem czekają Zaginione światy.'):U>DAL?TX('Za 240. poziomem czeka Odbicie otchłani.'):U>HALF?TX('Za 160. poziomem czeka Daleki kosmos.'):TX('Za 80. poziomem czeka Wymiar lustrzany.')}</p>`);show('map');$('mapL').querySelectorAll('.sek')[secOf(cur())].scrollIntoView();
 }
 const badH=()=>BORD.map(i=>{const b=BAD[i],on=sv.bad[i],v=Math.min(b[4],b[3]());return`<div class="bd ${on?'on':''} ${b[5]?'neg':''}"><span><img src="${src(b[2])}" alt="" loading="lazy"></span><b>${b[0]}</b><p>${b[1]}</p>${on||b[4]===1?'':`<div class="pr"><i style="width:${v/b[4]*100}%"></i></div><p>${v} / ${b[4]}</p>`}</div>`}).join('');
 /* ===== INNE TRYBY GRY ===== nowy tryb albo wydarzenie to jeden wpis: id, nazwa, opis, dwa kolory, obrazki, warunek, napis pod spodem, uruchomienie */
@@ -1760,6 +1805,20 @@ document.addEventListener('click',e=>{audio();const b=e.target.closest('button')
 addEventListener('resize',size);
 /* samoczynna aktualizacja: sprawdza w menu, nigdy w trakcie lotu */
 let verT=0;
+/* ===== NOWOŚCI ===== pokazują się raz po aktualizacji; nowy gracz ich nie widzi. Przy każdej wersji do sklepu podmień listę i numer. */
+const NOWE={v:24,l:[TX('Mini bossowie na poziomach 5, 15, 25 i dalej'),TX('Nowe dźwięki i żywa muzyka w walce z bossem'),TX('Wydanie punktu skilla trzeba potwierdzić drugim kliknięciem'),TX('Nowe języki: hindi, turecki i filipiński')]},NOK='star-patrol.nowosci';
+let nowW=0;try{nowW=+localStorage.getItem(NOK)||0}catch(e){}
+const nowZ=()=>{nowW=NOWE.v;try{localStorage.setItem(NOK,NOWE.v)}catch(e){}};
+function nowPok(){if(nowW>=NOWE.v)return false;if(!sv.pil||sv.unl<2&&!sv.rec&&!sv.tut){nowZ();return false}return true}
+function nowS(){nowZ();$('noL').replaceChildren(...NOWE.l.map(t=>{const e=document.createElement('li');e.textContent=t;return e}));$('noV').textContent=TX('Wersja gry: {0}',VER);show('nowosci')}
+$('noOk').onclick=()=>menu();$('mNow').onclick=nowS;
+/* ===== OBOWIĄZKOWA AKTUALIZACJA ===== Google Play samo mówi, czy dla tego telefonu jest nowsza wersja, więc nikogo nie zablokujemy przed jej udostępnieniem. Bez internetu albo gdy Play nie odpowie, gra działa dalej. W trakcie lotu nie przerywamy. */
+let aktW=0,aktT=0;
+async function aktSpr(teraz){
+ if(!NAT||!NAT.nowsza||!teraz&&Date.now()-aktT<3e5)return;aktT=Date.now();let n=false;try{n=await NAT.nowsza()}catch(e){if(aktW)return}
+ aktW=n?1:0;if(CO||mode!=='menu')return;if(n)show('aktu');else if(!$('aktu').classList.contains('hide'))menu()}
+$('akOk').onclick=async()=>{$('akM').textContent='';save();try{await backup(1)}catch(e){}try{await NAT.aktualizuj()}catch(e){$('akM').textContent=TX('Nie udało się otworzyć Google Play. Spróbuj ponownie.')}aktSpr(1)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='menu')aktSpr(aktW)});
 async function checkVer(){
  if(NAT)return;
  if(!location.hostname.endsWith('github.io')&&location.hostname!=='localhost'||Date.now()-verT<6e4)return;verT=Date.now();
@@ -1774,7 +1833,7 @@ addEventListener('appinstalled',()=>$('install').classList.add('hide'));
 $('install').onclick=async()=>{if(!promptEv)return;promptEv.prompt();try{await promptEv.userChoice}catch(_){}promptEv=null;$('install').classList.add('hide')};
 try{if(!NAT&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(_){}
 /* aplikacja: przycisk Wstecz i polityka prywatności w przeglądarce */
-function wstecz(){if(!$('awans').classList.contains('hide'))return awansX();const e=[...document.querySelectorAll('.scr:not(.hide)')][0],b=e&&e.querySelector('.top .bk:not(.hide)');if(!e)pause();else if(e.id==='pause')$('pGo').click();else if(e.id==='end')menu();else if(b)b.click();else NAT.wyjdz()}
+function wstecz(){if(!$('awans').classList.contains('hide'))return awansX();const e=[...document.querySelectorAll('.scr:not(.hide)')][0],b=e&&e.querySelector('.top .bk:not(.hide)');if(!e)pause();else if(e.id==='pause')$('pGo').click();else if(e.id==='end'||e.id==='nowosci')menu();else if(b)b.click();else NAT.wyjdz()}
 if(NAT){NAT.wstecz(wstecz);const a=document.querySelector('#settings a');a.href='https://kurznamiotle.github.io/star_patrol_play/'+a.getAttribute('href')}
 async function boot(d){if(d&&d.sv)merge(d.sv);size();sek=secOf(Math.min(sv.unl,LAST));await Promise.all([loadPics(),loadBg(sek),Promise.race([fontOk,new Promise(k=>setTimeout(k,2500))])]);sprites();badges();sndT();menu();if(!sv.pil)pilots();stStart();syncRank().then(reklamaInit);requestAnimationFrame(loop)}
 const hot=window.claude&&window.claude.hot;

@@ -2,6 +2,7 @@
 import {App} from '@capacitor/app';
 import {Share} from '@capacitor/share';
 import {AdMob,InterstitialAdPluginEvents as E,RewardAdPluginEvents as N,MaxAdContentRating} from '@capacitor-community/admob';
+import {AppUpdate} from '@capawesome/capacitor-app-update';
 import {NativePurchases as Z,PURCHASE_TYPE} from '@capgo/native-purchases';
 /* wersja testowa pokazuje oficjalne reklamy próbne Google, sklepowa prawdziwe */
 const ID=TEST?'ca-app-pub-3940256099942544/1033173712':'ca-app-pub-9793181989029358/4062627689',IDN=TEST?'ca-app-pub-3940256099942544/5224354917':'ca-app-pub-9793181989029358/8012434800',INAPP=PURCHASE_TYPE.INAPP;
@@ -28,6 +29,9 @@ window.NATYW={
  async ceny(sku){const{products}=await Z.getProducts({productIdentifiers:sku,productType:INAPP});return products.map(p=>({itemId:p.identifier,price:{value:p.price,currency:p.currencyCode}}))},
  async zakupy(){const{purchases}=await Z.getPurchases({productType:INAPP});return purchases.filter(p=>p.purchaseToken).map(p=>({itemId:p.productIdentifier,purchaseToken:p.purchaseToken}))},
  async kup(sku){try{return(await Z.purchaseProduct({productIdentifier:sku,productType:INAPP,isConsumable:sku!=='bez_reklam',autoAcknowledgePurchases:false})).purchaseToken}catch(e){if(/cancel/i.test(e.code+' '+e.message))e.anulowano=true;throw e}},
+ /* aktualizacja z Google Play: 2 to dostępna, 3 to przerwana w połowie; wersja testowa spoza sklepu nie pyta */
+ async nowsza(){if(TEST)return false;const i=await AppUpdate.getAppUpdateInfo();return i.updateAvailability===2||i.updateAvailability===3},
+ async aktualizuj(){const i=await AppUpdate.getAppUpdateInfo();if(i.immediateUpdateAllowed){const r=await AppUpdate.performImmediateUpdate();if(r.code<2)return}await AppUpdate.openAppStore()},
  wyslij:text=>Share.share({text}),
  wstecz:f=>App.addListener('backButton',f),wyjdz:()=>App.exitApp()
 };
