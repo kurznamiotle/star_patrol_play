@@ -39,6 +39,7 @@ jobs:
           gh release view test >/dev/null 2>&1 || gh release create test --prerelease --title "Wersja testowa" --notes "Aplikacja do testów, reklamy są próbne."
           gh release upload test StarPatrol-test.apk --clobber
       - name: Wersja do sklepu
+        if: github.ref == 'refs/heads/main' # z gałęzi roboczej powstaje tylko wersja testowa
         env: { KLUCZ_B64: '${{ secrets.KLUCZ_B64 }}', KLUCZ_HASLO: '${{ secrets.KLUCZ_HASLO }}' }
         run: |
           if [ -z "$KLUCZ_B64" ]; then echo "Brak klucza, pomijam wersję do sklepu."; exit 0; fi
